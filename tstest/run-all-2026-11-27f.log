@@ -1,0 +1,5 @@
+[flow] exit=0  结果：40 通过 / 0 失败
+[audit] exit=0  结果：40 / 40 通过
+[empty] exit=0  结果：9 通过 / 0 失败
+[edge] exit=0  结果：40 通过 / 0 失败
+[pdf] exit=0  结果：24 通过，0 失败

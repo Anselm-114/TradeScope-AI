@@ -1,0 +1,29 @@
+# 不收录。
+#
+# 2026-11-26 之前这里的理由是「被收录等于绕过邀请码」。那天邀请码放开了，
+# 所以那个理由不成立了——现在挡着的原因换了一个：
+# 这是个按账号存的私人工作台，用户上传的商品图和分析记录都在账号里，
+# 被搜索引擎当公开页面抓去不合适。
+#
+# 注意：这个站的静态资源需要带 sharecode 才能过网关，抓取器一般不带，
+# 所以就算这里写 Allow 它也抓不到内容。写了更明确，别让搜索引擎
+# 因为「读不到 robots.txt」而按默认允许去抓。
+
+User-agent: *
+Disallow: /
+
+# 常见的几个，显式写一遍，不依赖 * 通配
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: Googlebot
+Disallow: /
+
+User-agent: Bingbot
+Disallow: /
+
+User-agent: Sogou web spider
+Disallow: /
+
+User-agent: 360Spider
+Disallow: /

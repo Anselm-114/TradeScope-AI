@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<!-- 必须紧跟 charset，早于任何外部资源。
+     深色系统下，浏览器在拿到 CSS 之前用的是**深色画布**（约 rgb(18,18,18)）。
+     加载稍慢一点，用户就先看到一帧黑，再跳到白——这就是「一白一黑」里的那个黑。
+     color-scheme 写在 CSS 里没有用：它要等 CSS 下载完才生效，而那一帧黑就发生在
+     CSS 到达之前。只有这个 meta 能让浏览器从第一帧起就用浅色画布。 -->
+<meta name="color-scheme" content="light" />
+<!-- 首帧底色也不等外部 CSS。这一页是工作台，底色是 --surface-1（#f7f9fc），
+     所以内联的必须是这个值而不是纯白——写成纯白的话，CSS 一到整页会「沉」一下，
+     又是一次可见的闪。三个地方必须同值：这里、.splash、body.app-body。 -->
+<style>html,body{background-color:#f7f9fc}body{margin:0}</style>
+<!-- 装成应用（桌面图标 / 主屏图标）打开时，有的系统会自己先画一次启动画面，
+     网页这一层开屏如果照播，就成了「两次开场」，接缝处那一下就表现为闪。
+     但**不是所有平台都有那一次**：
+       iOS 主屏图标   → 画（有 apple-touch-startup-image 就是那张图）
+       Android Chrome → 画（manifest 的 background_color + 图标）
+       鸿蒙 NEXT（ArkWeb）→ 按安卓那一套处理，宁可按「有」算
+       Windows / macOS 桌面应用 → 不画，只有一帧窗口底色，深色系统下还是黑的
+     所以这里按平台挂 class，只让前三种把开屏让出去。桌面应用反向操作：
+     正因为前面那帧是黑的、且网页改不了，才更需要这段开屏去接住它，
+     否则就是「黑 → 直接是界面」，比有过渡更突兀。
+     这一行写在 head 里、早于任何外部资源，是要赶在首次绘制之前，pwa.js 到得晚。
+
+     为什么鸿蒙要算进来：它的 UA 是 `(Phone; OpenHarmony 5.0)`，不含 Android，
+     只认 /Android/ 会把它判成桌面，结果是手机上一次「系统画面 + 网页开屏」两次开场。
+     判错成「有」的代价只是少一段过渡，判错成「没有」的代价是闪——两边不对称，所以偏保守。 -->
+<script>try{var n=navigator,u=n.userAgent||'';
+var ios=/iPad|iPhone|iPod/.test(u)||(n.platform==='MacIntel'&&n.maxTouchPoints>1);
+var mobileOs=/Android|HarmonyOS|OpenHarmony/i.test(u);
+var sa=n.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+if(n.standalone===true)document.documentElement.classList.add('is-standalone');
+if(sa&&(ios||mobileOs))document.documentElement.classList.add('has-system-splash');}catch(e){}</script>
+<!-- 必须最早执行：iOS 的「添加到主屏幕」会保存当前地址栏 URL，
+     这一步负责把缺失的分享码补上，否则主屏图标会存成打不开的地址 -->
+<script src="js/config.js"></script>
+<!-- favicon：和 icons/ 下的 PNG 同一套坐标（断环 + 指针），32px 下也认得出 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='115' fill='%231B4DFF'/%3E%3Cpath d='M 389.9 222.6 A 138 138 0 1 1 289.4 122.1' fill='none' stroke='%23fff' stroke-width='38' stroke-linecap='round'/%3E%3Cg transform='rotate(-45 256 256)'%3E%3Cpath d='M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z' fill='%23FF9A3D'/%3E%3Cpath d='M 466 256 L 382 198 L 382 314 Z' fill='%23FF9A3D'/%3E%3C/g%3E%3C/svg%3E" />
+<!-- 视口：允许双指放大。原先这里写 maximum-scale=1 + user-scalable=no，
+     想锁死页面；但 iOS Safari 从 10 起就忽略这两个值，安卓 Chrome 也早已忽略，
+     锁不住，只会让「放大」变成不可用。现在两边都不设上限，靠 css/tokens.css
+     里「不回弹、不横向溢出」那套维持页面稳定，缩放交给用户。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>工作台 · TradeScope AI 贸瞰 AI</title>
+<meta name="description" content="商品出海分析工作台：上传商品图、选目标市场，得到带评分的出海报告——市场适配、本地化文案、合规预检与定价测算。" />
+<link rel="manifest" href="manifest.json?v=7&sharecode=PF545XQTIW" />
+<meta name="theme-color" content="#1b4dff" />
+<!-- 分享卡（微信 / QQ / X）。工作台这个地址也会被直接转发出去
+     （它本身就是 manifest 的 start_url），所以两页都要有，文案各说各的。
+     图片地址必须带 sharecode：抓取器不带码会被网关挡在外面。 -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TradeScope AI · 贸瞰 AI" />
+<meta property="og:title" content="贸瞰 AI 工作台 — 把一件商品，变成一个市场" />
+<meta property="og:description" content="上传商品图、填几个参数，得到一份带评分的出海报告：市场适配、本地化文案、合规预检、定价测算。" />
+<meta property="og:image" content="https://tradescope-ai.app.workbuddy.host/icons/og-cover.png?v=1&amp;sharecode=PF545XQTIW" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://tradescope-ai.app.workbuddy.host/app.html?sharecode=PF545XQTIW" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="贸瞰 AI 工作台 — 把一件商品，变成一个市场" />
+<meta name="twitter:description" content="上传商品图、填几个参数，得到一份带评分的出海报告：市场适配、本地化文案、合规预检、定价测算。" />
+<meta name="twitter:image" content="https://tradescope-ai.app.workbuddy.host/icons/og-cover.png?v=1&amp;sharecode=PF545XQTIW" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=5&sharecode=PF545XQTIW" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="贸瞰 AI" />
+<!-- iOS 启动图（apple-touch-startup-image）。这是「从桌面图标打开先黑一下」的唯一解药。
+     那一下由 iOS 自己绘制，发生在网页任何 CSS / JS 生效之前——重启设备、清缓存、
+     重装图标都改不了，只有这里能让它从黑变成浅色。
+     底色 #f7f9fc 与 manifest.background_color、下面内联的 body 底色、.splash 底色
+     四处同值，所以系统图交到网页首帧时颜色不变，接缝看不见。
+     media 必须精确到 CSS 尺寸 + DPR，iOS 才认；匹配不到就退回默认深色底，
+     所以按在用机型逐个罗列。只配竖屏，横屏启动会回默认——这是取舍，不是遗漏。 -->
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/s-320x568@2x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/s-375x667@2x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-414x736@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-375x812@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/s-414x896@2x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-414x896@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-390x844@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-428x926@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-393x852@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-430x932@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-402x874@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-440x956@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/print.css" />
+</head>
+<body class="app-body">
+<!-- 打开动画：纯 CSS 自己走完自己消失，不依赖任何脚本（见 css/tokens.css） -->
+<div class="splash" id="splash" aria-hidden="true"><span class="splash-mark"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M 389.9 222.6 A 138 138 0 1 1 289.4 122.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><g transform="rotate(-45 256 256)"><path d="M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z" fill="#FF9A3D"/><path d="M 466 256 L 382 198 L 382 314 Z" fill="#FF9A3D"/></g></svg></span></div>
+
+<!-- ================= 登录闸门 ================= -->
+<div class="auth-gate" id="authGate" hidden>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="glyph"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M 389.9 222.6 A 138 138 0 1 1 289.4 122.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><g transform="rotate(-45 256 256)"><path d="M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z" fill="#FF9A3D"/><path d="M 466 256 L 382 198 L 382 314 Z" fill="#FF9A3D"/></g></svg></span>
+      <div>
+        <b>TradeScope<span class="brand-ai">AI</span></b>
+        <span class="auth-brand-sub">贸瞰 AI · Account</span>
+      </div>
+    </div>
+
+    <h2>登录后开始分析</h2>
+    <p class="auth-sub">
+      商品图片与每一条分析记录都存进你的账号，换设备、换浏览器都能打开。
+      填手机号收短信验证码即可，不需要设密码，也不需要邀请码。
+    </p>
+
+    <form id="authForm" autocomplete="on">
+      <!-- 手机号 / 邮箱 二选一。默认手机号；邮箱留给早先用邮箱注册的账号，
+           两条路都是「收验证码」，不是两套体系。 -->
+      <div class="auth-switch" role="tablist" aria-label="登录方式">
+        <button class="auth-tab is-on" type="button" data-authmode="phone" role="tab" aria-selected="true">手机号</button>
+        <button class="auth-tab" type="button" data-authmode="email" role="tab" aria-selected="false">邮箱</button>
+      </div>
+
+      <div class="auth-field" id="authPhoneWrap">
+        <label for="authPhone">手机号</label>
+        <input class="input" id="authPhone" type="tel" inputmode="numeric" placeholder="11 位手机号" autocomplete="tel" />
+      </div>
+
+      <div class="auth-field" id="authEmailWrap" hidden>
+        <label for="authEmail">邮箱</label>
+        <input class="input" id="authEmail" type="email" placeholder="you@company.com" autocomplete="email" />
+      </div>
+
+      <button class="btn btn-primary auth-wide" id="btnSendCode" type="button">发送验证码</button>
+
+      <div id="authCodeWrap" hidden>
+        <!-- 只在「这个号码还没有账号」时出现。已注册的人不该被挡第二次。 -->
+        <div class="auth-field" id="authInviteWrap" style="margin-top:14px" hidden>
+          <label for="authInvite">邀请码</label>
+          <input class="input" id="authInvite" placeholder="TSPK-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+          <div class="auth-hint" id="authInviteHint">这个账号还没有注册，需要邀请码才能开通。</div>
+        </div>
+
+        <div class="auth-field" style="margin-top:14px">
+          <label for="authCode" id="authCodeLabel">短信验证码</label>
+          <input class="input" id="authCode" inputmode="numeric" maxlength="6" placeholder="6 位数字" autocomplete="one-time-code" />
+        </div>
+        <button class="btn btn-primary auth-wide" id="btnVerify" type="submit">登录 / 注册</button>
+        <button class="btn btn-quiet auth-wide" id="btnResend" type="button">重新发送验证码</button>
+      </div>
+    </form>
+
+    <div class="auth-msg" id="authMsg"></div>
+
+    <div class="demo-entry">
+      <button class="demo-link" id="btnDemoMode" type="button">
+        没有网络 / 不想收验证码？用本地演示
+      </button>
+      <p class="demo-note">
+        本地演示<b>不登录、不调用模型、数据只存在这台设备</b>。报告由同一套规则引擎算出，
+        只是省掉了 AI 解读那一层——不是另一套东西。
+      </p>
+    </div>
+
+    <p class="auth-foot">
+      记录默认仅自己可见（数据库行级权限按账号隔离）。<br />
+      手机号和邮箱是<b>两个独立账号</b>：换了登录方式就是另一个账号，看不到这边的记录。<br />
+      合规预检是风险提示，不构成法律意见或认证结论。
+    </p>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- ================= RAIL ================= -->
+  <aside class="rail no-print">
+    <a class="brandmark" href="index.html">
+      <span class="glyph"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M 389.9 222.6 A 138 138 0 1 1 289.4 122.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><g transform="rotate(-45 256 256)"><path d="M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z" fill="#FF9A3D"/><path d="M 466 256 L 382 198 L 382 314 Z" fill="#FF9A3D"/></g></svg></span>
+      <span>TradeScope<span style="color:var(--brand-600)">AI</span></span>
+    </a>
+
+    <div class="rail-nav">
+      <div class="rail-label">工作台</div>
+      <button class="nav-item active" data-go="new">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
+        新建分析
+      </button>
+      <button class="nav-item" data-go="history">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        历史记录
+        <span class="nav-count" id="navCount">0</span>
+      </button>
+      <button class="nav-item" data-go="compare">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h7M4 12h7M4 18h7M17 5v14"/><path d="m14 16 3 3 3-3"/></svg>
+        记录对比
+      </button>
+      <button class="nav-item" data-go="method">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+        方法与边界
+      </button>
+
+      <!-- 只有管理员看得到。隐藏不等于安全：真正的门在数据库函数里，
+           改一行 JS 让这个按钮显示出来，也只会看到「forbidden」。 -->
+      <button class="nav-item" data-go="admin" id="navAdmin" hidden>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+        管理台
+      </button>
+    </div>
+
+    <div class="rail-foot">
+      <!-- 只在本地演示模式下显示。内容是 JS 填的：
+           写死在 HTML 里的话，正式模式下也会占一块位置，而这句提示对正式用户没有意义。 -->
+      <div class="demo-badge" id="demoBadge" hidden></div>
+      <details class="engine-card">
+        <summary>
+          <span class="dot on" id="aiDot"></span>
+          <span id="aiDotText">模型已接通</span>
+          <span class="ec-more">详情</span>
+        </summary>
+        <div class="ec-body">
+          <div class="row"><span class="dot on"></span> rules-v1 已运行 · 法规、评分、定价</div>
+          <div class="row"><span class="dot on"></span> 云数据库 · 云存储 已接通</div>
+          <p>规则层管法规、评分、定价——确定、可复现。模型只管读图、市场解读、母语文案，写进报告时标“推测”。</p>
+        </div>
+      </details>
+      <a class="btn btn-quiet" href="index.html" style="justify-content:flex-start">← 返回产品首页</a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar no-print">
+      <div class="crumb">工作台 <span style="color:var(--ink-300)">/</span> <b id="crumb">新建分析</b></div>
+      <div class="spacer"></div>
+      <div class="acct" id="acct" hidden>
+        <span class="acct-dot" title="云端已连接"></span>
+        <span class="acct-mail" id="acctMail"></span>
+        <button class="acct-out" id="btnSignOut" type="button">退出</button>
+      </div>
+      <button class="btn btn-ghost" id="btnPrint" type="button" hidden aria-label="导出 PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg>
+        <span class="btn-lbl">导出 PDF</span>
+      </button>
+      <button class="btn btn-primary" data-go="new">+ 新建分析</button>
+    </header>
+
+    <main>
+      <!-- 旧数据迁移的可见提示：只在「有记录没搬成」或「正在搬」时出现，可关 -->
+      <div class="mig-banner no-print" id="migBanner" role="status" aria-live="polite" hidden>
+        <div class="mig-main">
+          <b id="migTitle">旧记录迁移</b>
+          <span id="migText"></span>
+        </div>
+        <div class="mig-acts">
+          <button class="btn btn-sm" id="btnMigRetry" type="button">重试</button>
+          <button class="mig-x" id="btnMigClose" type="button" aria-label="关闭提示">×</button>
+        </div>
+      </div>
+      <!-- ========== VIEW: NEW ========== -->
+      <section class="view" id="view-new">
+        <div class="view-head">
+          <h1>这件东西，能卖到哪个国家去？</h1>
+          <p>放一张商品图，写上它叫什么、属于哪一类，选个国家，就能出一份报告。拿不准的字段留空就行——报告会把它标成「待核实」，不会替你编一个数。</p>
+        </div>
+
+        <div class="quick-note no-print">
+          <span>分数是规则库按公式算的，同一份输入永远同一个结果。模型的活是读图和写文案，它的输出一律标「推测」。</span>
+          <a href="#method">怎么算的 →</a>
+        </div>
+
+        <div class="steps no-print">
+          <div class="step active" data-step="1"><span class="num">1</span> 它是什么</div>
+          <div class="step-sep"></div>
+          <div class="step" data-step="2"><span class="num">2</span> 卖到哪</div>
+          <div class="step-sep"></div>
+          <div class="step" data-step="3"><span class="num">3</span> 看报告</div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div id="step1">
+          <div class="card">
+            <div class="card-head">
+              <h3>商品图</h3>
+              <span class="sub">不传也能出报告，只是模型看不到你的货</span>
+            </div>
+            <div class="card-pad">
+              <div class="dropzone" id="dropzone">
+                <div class="dz-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                </div>
+                <h4>点这里选图，或者直接拖进来</h4>
+                <p>一张正面实拍就够，有包装图更好。JPG / PNG / WEBP，单张 ≤ 12MB</p>
+              </div>
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+              <div class="thumbs" id="thumbs"></div>
+
+              <!-- 图片之后就地给一个「不服图也行」的入口。放在同一个卡片里，是因为
+                   它和图片回答的是同一个问题：这件东西是什么。分成两张卡，用户要
+                   多做一次「我该用哪个」的判断。 -->
+              <div class="or-line"><span>或者，贴一个竞品链接</span></div>
+              <div class="refline">
+                <input class="input" id="fRefLink" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                  placeholder="https://www.amazon.de/dp/…　或 shopee / mercado libre 的商品页" />
+                <button class="btn btn-ghost" id="btnParseRef" type="button">解析</button>
+              </div>
+              <p class="refline-note" id="refNote">
+                只读链接本身（平台、站点区域、路径里的商品词），不抓页面内容。跨站抓取需要服务端代理，
+                这一版没有开通——所以不会给你一个看起来像抓到的结果。
+              </p>
+              <div class="ref-out" id="refOut" hidden></div>
+
+              <!-- 看图预填：真的调一次视觉模型，产出的是「建议」，每条都要用户点一下才进表单 -->
+              <div class="prefill-row" id="prefillRow" hidden>
+                <button class="btn btn-ghost btn-sm" id="btnPrefill" type="button">让模型看图预填</button>
+                <span class="prefill-note">建议，不是事实。材质、尺寸、承重、认证图上永远看不出来。</span>
+              </div>
+              <div id="prefillOut"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px">
+            <div class="card-head">
+              <h3>它是什么</h3>
+              <span class="sub">只有这两项是必填</span>
+            </div>
+            <div class="card-pad">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fName">商品名称 <span class="req">*</span></label>
+                  <input class="input" id="fName" placeholder="例：竹制桌面收纳盒" />
+                </div>
+                <div class="field">
+                  <label for="fCat">商品类别 <span class="req">*</span></label>
+                  <select class="select" id="fCat"></select>
+                  <div class="hint" id="catHint">类别决定走哪条合规路径，选错等于全错。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 可选项全部收进这里：新人一进来只需要面对两个字段 -->
+          <details class="more" id="moreBox">
+            <summary>
+              <span class="more-ico" aria-hidden="true">+</span>
+              <span class="more-txt">
+                <b>补点细节（可选，但补了更准）</b>
+                <span id="moreTip">材质、尺寸、重量、成本、描述……有几项填几项</span>
+              </span>
+              <span class="more-meter" aria-hidden="true"><i id="moreBar"></i></span>
+              <span class="more-count" id="moreCount">0 / 7</span>
+            </summary>
+            <div class="more-body">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fMaterial">主要材质</label>
+                  <input class="input" id="fMaterial" placeholder="例：竹 / 不锈钢 / 涤纶 80% 棉 20%" />
+                </div>
+                <div class="field">
+                  <label for="fBrand">品牌 / 店铺名</label>
+                  <input class="input" id="fBrand" placeholder="可留空，本地化标题会用到" />
+                </div>
+                <div class="field">
+                  <label for="fColor">颜色</label>
+                  <input class="input" id="fColor" placeholder="例：原木色 / 哑光黑" />
+                </div>
+                <div class="field">
+                  <label>尺寸（长 × 宽 × 高）</label>
+                  <div class="inline-3">
+                    <input class="input" id="fL" placeholder="长" inputmode="decimal" />
+                    <input class="input" id="fW" placeholder="宽" inputmode="decimal" />
+                    <input class="input" id="fH" placeholder="高" inputmode="decimal" />
+                    <select class="select" id="fDimUnit">
+                      <option value="cm">cm</option>
+                      <option value="in">in</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>单件重量</label>
+                  <div class="inline-2">
+                    <input class="input" id="fWeight" placeholder="例：0.65" inputmode="decimal" />
+                    <select class="select" id="fWeightUnit">
+                      <option value="kg">kg</option>
+                      <option value="g">g</option>
+                      <option value="lb">lb</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>采购成本（单件）</label>
+                  <div class="inline-2">
+                    <input class="input" id="fCost" placeholder="例：18.5" inputmode="decimal" />
+                    <select class="select" id="fCostCur">
+                      <option value="CNY">¥ CNY</option>
+                      <option value="USD">$ USD</option>
+                      <option value="EUR">€ EUR</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="fSub">细分 / 型号</label>
+                  <input class="input" id="fSub" placeholder="可留空，例：A4 尺寸 / 三代" />
+                </div>
+                <div class="field full">
+                  <label for="fDesc">商品描述</label>
+                  <textarea class="textarea" id="fDesc" placeholder="它解决什么问题、谁在用、和同类比不同在哪、包装里有什么。写三四句就够，本地化标题和关键词会从这里提取。"></textarea>
+                  <div class="hint"><span id="descCount">0</span> 字 · 80 字以上更好用</div>
+                </div>
+              </div>
+
+              <div class="more-hint">
+                这些都不是必填。空着的项会出现在报告的「待核实」里，也会让资料完整度掉分——
+                能补就补；实在不知道别猜，猜错比空着更麻烦。
+              </div>
+            </div>
+          </details>
+
+          <div class="form-actions">
+            <span class="note">图和记录都存在你的账号下，换设备登录同一个邮箱就能看到。</span>
+            <div class="spacer"></div>
+            <button class="btn btn-ghost" id="btnDemo">先拿示例商品试一次</button>
+            <button class="btn btn-primary" id="btnToStep2">下一步：选市场 →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step2" hidden>
+          <div class="card">
+            <div class="card-head">
+              <h3>打算卖到哪里？</h3>
+              <span class="sub">可以多选，每个市场分别出结论；先挑一个最有把握的也行</span>
+            </div>
+            <div class="card-pad">
+              <div class="market-grid" id="marketGrid"></div>
+              <p class="market-soon-note" id="marketSoonNote"></p>
+
+              <!-- 品牌调性：三选一。放在市场之后，是因为「说给谁听」得先知道是哪个市场 -->
+              <div class="tone-block">
+                <div class="tone-head">
+                  <b>文案调性</b>
+                  <span>决定模型写标题与描述时的用词风格。改它不改变事实，只改说法。</span>
+                </div>
+                <div class="tone-opts" id="toneOpts" role="radiogroup" aria-label="文案调性"></div>
+                <p class="tone-note" id="toneNote"></p>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" id="btnBack1">← 改一下商品</button>
+            <div class="spacer"></div>
+            <button class="btn btn-primary" id="btnRun">出报告 →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 (running) -->
+        <div id="step3" hidden>
+          <div class="card">
+            <div class="card-head">
+              <h3>正在出报告</h3>
+              <span class="sub">规则部分在本机算，很快</span>
+            </div>
+            <div class="card-pad">
+              <div class="run-stage" id="runStage">
+                <div class="run-line" data-k="recognize"><span class="bullet"></span> 分清哪些是确定的、哪些是猜的</div>
+                <div class="run-line" data-k="signals"><span class="bullet"></span> 扫一遍关键词带来的额外检查</div>
+                <div class="run-line" data-k="compliance"><span class="bullet"></span> 对上这个品类在这个国家的法规义务</div>
+                <div class="run-line" data-k="markets"><span class="bullet"></span> 汇总市场场景与竞争情况</div>
+                <div class="run-line" data-k="localize"><span class="bullet"></span> 写目标语言的标题骨架与禁忌清单</div>
+                <div class="run-line" data-k="score"><span class="bullet"></span> 算分，给结论</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: REPORT ========== -->
+      <section class="view" id="view-report" hidden>
+        <div class="view-head no-print" style="display:flex;align-items:flex-end;gap:14px">
+          <div style="flex:1">
+            <h1 id="rpTitle">出海评估报告</h1>
+            <p>逐项核对合规义务后分数会变化；勾选状态自动保存。</p>
+          </div>
+          <!-- 一键导出：老板拿去开会用的那一份。PDF 是给人看的，Excel 是给人改的。 -->
+          <div class="rp-acts" id="rpActs" hidden>
+            <button class="btn btn-ghost" id="btnExcel" type="button" title="六个工作表：概览、合规清单、市场适配、文案、定价、追问">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>
+              <span class="btn-lbl">导出 Excel</span>
+            </button>
+            <button class="btn btn-primary" id="btnPdfTop" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v4H6z"/></svg>
+              <span class="btn-lbl">导出 PDF</span>
+            </button>
+          </div>
+          <button class="btn btn-ghost" id="btnBackNew">← 新建</button>
+        </div>
+        <div id="reportRoot"></div>
+      </section>
+
+      <!-- ========== VIEW: HISTORY ========== -->
+      <section class="view" id="view-history" hidden>
+        <div class="view-head">
+          <h1>历史记录</h1>
+          <p>每次分析都留档。点开可以继续勾选合规动作，分数会跟着变。</p>
+        </div>
+        <div class="hist-toolbar">
+          <input class="input grow" id="histSearch" placeholder="搜索商品名称、类别或市场…" />
+          <select class="select" id="histSort" style="width:150px">
+            <option value="new">最新在前</option>
+            <option value="old">最早在前</option>
+            <option value="score">分数从高到低</option>
+          </select>
+          <button class="btn btn-ghost" id="histManage" type="button" aria-pressed="false">管理</button>
+        </div>
+        <div id="histRoot"></div>
+      </section>
+
+      <!-- ========== VIEW: COMPARE ========== -->
+      <section class="view" id="view-compare" hidden>
+        <div class="view-head">
+          <h1>记录对比</h1>
+          <p>选两条记录并排看：改了参数、换了市场，差异在哪里。</p>
+        </div>
+        <div id="cmpRoot"></div>
+      </section>
+
+      <!-- ========== VIEW: METHOD ========== -->
+      <section class="view" id="view-method" hidden>
+        <div class="view-head">
+          <h1>它是怎么算的，以及它做不到什么</h1>
+          <p>这一页是给你判断「该不该信这份报告」用的。没耐心看全文的话，下面三句就是全部要点。</p>
+        </div>
+
+        <div class="method-tldr">
+          <div class="mt-item">
+            <span>分数</span>
+            <b>规则库按公式算，同一份输入永远同一个结果。模型不参与打分，也不参与定价。</b>
+          </div>
+          <div class="mt-item">
+            <span>模型</span>
+            <b>只做三件事：读商品图、写市场解读、写目标语言的文案初稿。它的输出一律标「推测」。</b>
+          </div>
+          <div class="mt-item">
+            <span>边界</span>
+            <b>不提供未经核实的市场规模与销量，不替代法律意见与产品认证，不预测能不能赚钱。</b>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">一、两个引擎，分工是写死的</h3>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8">
+            <b>rules-v1 · 确定性层。</b>法规义务清单、四维评分、定价算术、本地化标题骨架。
+            输入是你填的字段与目标市场，输出每一条都能追溯到一条规则或一条法规名称。同一份输入永远得到同一个结果。
+          </p>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8;margin-top:10px">
+            <b>ai-v1 · 模型层。</b>只做三件事：读商品实拍图、写目标市场的定性解读、写目标市场语言的文案初稿。
+            它的输出在报告里一律标“推测”，并且单独成块，不和你填的事实混排。
+          </p>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8;margin-top:10px">
+            为什么这么切：法规条款号和市场规模数字，是模型最容易编、也最贵的两类错误——前者让你漏办手续，
+            后者让你算错账。所以这两件事不给模型碰。模型擅长的是看懂一张图和把意思写成另一种语言，
+            这两件事规则引擎做不到。
+          </p>
+          <div class="disclaimer" style="margin-top:14px">
+            模型层有三条硬护栏，写死在提示词里，也在输出端复查：
+            ① 不许出现任何市场规模、增速、销量、价格数字——真出现了，那个区块会被标上“含数字断言 · 须核实”；
+            ② 不许引用法规条款号与认证编号，合规只走规则库；
+            ③ 缺失的属性一律写成〔待填：属性名〕，不许猜一个值填上。
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">二、分数怎么算的</h3>
+          <div class="kv-list">
+            <div class="kv"><div class="k">资料完整度</div><div class="v">30 分。名称 / 类别 / 材质 / 尺寸 / 重量 / 成本 / 描述，按权重加权。缺一项就少一块，不补不给。</div></div>
+            <div class="kv"><div class="k">合规准备度</div><div class="v">25 分。按你勾选的确认项加权计算，高风险义务权重 3、中 2、低 1。没勾就是 0 分——因为它反映的是你的进度，不是清单的长度。</div></div>
+            <div class="kv"><div class="k">本地化准备度</div><div class="v">20 分。描述信息量、名称可读性、品类词库覆盖、图片四项。文案质量不在这一项里，别把分数当文案评价。</div></div>
+            <div class="kv"><div class="k">品类 × 市场匹配</div><div class="v">25 分。来自内置匹配矩阵（1–5 分制），是经验推断，不是市场数据。</div></div>
+          </div>
+          <div class="disclaimer" style="margin-top:14px">
+            结论区间：≥85 具备推进条件 · 70–84 可小批量测试 · 50–69 需补齐再评估 · &lt;50 不建议直接投入。
+            这个分数衡量的是“你的准备程度”，不是“这个商品能不能赚钱”。后者没有任何模型能替你保证。
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">三、它明确不做什么</h3>
+          <ul class="mini-list" style="font-size:13.5px;line-height:1.9">
+            <li>不提供未经核实的市场规模、增速、转化率、均价——需要这类数字时，它只会告诉你“待核实”和去哪里查。</li>
+            <li>不替代法律意见与产品认证。合规清单是“你可能要面对什么”，不是“你已经合规”。</li>
+            <li>不替你做商标检索与专利判断。这两件事只能以官方库结果或代理机构报告为准。</li>
+            <li>不预测销量与利润。定价模块只做算术，假设全部由你填。</li>
+            <li>模型不判断合规。它写的东西里不会出现条款号与认证结论；需要合规结论时，看第 04 节规则清单。</li>
+            <li>模型不参与打分与定价。分数与价格是可复现的计算结果，把模型掺进去就等于让结论每次都不一样。</li>
+          </ul>
+        </div>
+
+        <div class="card card-pad">
+          <h3 style="font-size:17px;margin-bottom:10px">四、你的数据在哪、谁会看到</h3>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8">
+            记录存在云数据库（一条分析一行，含完整快照），图片存在云存储。
+            两者都绑定你的账号：数据库开启了行级权限，每条记录只允许创建它的账号读写，
+            别人拿到地址也读不到你的数据；图片用 1 小时有效的签名地址访问，不是公开链接。
+          </p>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8;margin-top:10px">
+            换设备登录同一邮箱就能看到全部记录。想留底可以导出 JSON 备份或打印成 PDF，
+            导出的是你自己的数据，不经过第三方。
+          </p>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8;margin-top:10px">
+            <b>关于模型调用：</b>启用模型分析时，你的商品图会被缩到 768 像素、以图片数据的形式发给模型服务用于识别，
+            同时附上你填写的商品字段（名称、材质、尺寸、重量、成本、描述）。不发送邮箱、账号 ID 或任何登录凭证。
+            不点“用模型补全”、或模型层不可用时，这些数据不会离开你的账号。
+          </p>
+        </div>
+
+        <!-- 迁移与自检属于「出问题才用」的功能，收起来，别占版面 -->
+        <details class="m-maint card card-pad">
+          <summary>
+            <b>维护与自检：旧数据迁移、连接测试</b>
+            <span>平时用不到。换版本后记录不见了，或者怀疑云端没通，再点开</span>
+          </summary>
+          <div class="m-maint-body">
+            <h4>旧数据迁移</h4>
+            <p>
+              上一版把记录存在这台设备的浏览器里（IndexedDB / localStorage）。第一次登录时，
+              这些记录会被搬到你的账号下：图片先上传到云存储，再把整条记录写进云数据库。
+              搬过的记录不会重复搬，所以点多少次「重新迁移」都安全。
+            </p>
+            <div class="mig-card" id="migCard"></div>
+            <div class="m-row">
+              <button class="btn btn-ghost" id="btnMigRun" type="button">重新扫描并迁移</button>
+              <span class="m-note">只读本机旧数据，不会删除任何记录</span>
+            </div>
+
+            <h4 style="margin-top:21px">连接自检</h4>
+            <p>
+              下面的按钮会真的往你的账号里写一条测试记录、传一张测试图，再读回来、取一次图片、最后删掉。
+              跑完你就知道数据库和存储是不是真的通了，而不是“看起来通了”。
+            </p>
+            <div class="m-row">
+              <button class="btn btn-primary" id="btnSelfCheck" type="button">跑一次连接自检</button>
+              <span class="m-note">会产生并清理 1 条记录 + 1 张图</span>
+            </div>
+            <div class="self-check" id="selfCheckOut"></div>
+          </div>
+        </details>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">五、历史记录怎么删</h3>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8">
+            三种删法，都是你手动触发，没有任何自动清理——不会哪天醒来记录少了一半。
+          </p>
+          <div class="del-modes">
+            <div class="dm">
+              <b>删一条</b>
+              <span>打开那条记录，滚到最下面，点「删除这条记录」。</span>
+            </div>
+            <div class="dm">
+              <b>挑着删</b>
+              <span>历史页右上角「管理」，勾选要删的，底部一次删掉。可以先搜索再全选，只删筛出来的。</span>
+            </div>
+            <div class="dm">
+              <b>全清空</b>
+              <span>历史页最下面「清空全部记录」，要连点两次确认。记录多时是一条一条删，别中途关窗口。</span>
+            </div>
+          </div>
+          <div class="m-row" style="margin-top:16px">
+            <button class="btn btn-ghost" id="btnGoHistory" type="button">去历史页管理</button>
+            <button class="btn btn-ghost danger" id="btnWipeInSettings" type="button">清空全部记录</button>
+          </div>
+          <p class="m-note" style="margin-top:12px">
+            删除会连商品图片一起删掉，云端同步删除，换台设备登录也看不到了。删了没有撤销，
+            重要记录先在上面「导出 JSON 备份」或打印成 PDF。
+          </p>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">六、自动清理：只留最近一段时间</h3>
+          <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8">
+            历史会越堆越多。设一个保留期限，超过期限的记录会在你下次打开应用时被找出来——
+            <b>先列出来问你一句，你点了才删</b>。不会不打招呼就动手。
+          </p>
+          <div class="m-row" style="margin-top:14px">
+            <span style="font-size:13px;color:var(--ink-700)">保留</span>
+            <select class="select" id="retainSel" style="width:178px">
+              <option value="0">不自动清理</option>
+              <option value="30">最近 30 天</option>
+              <option value="60">最近 60 天</option>
+              <option value="90">最近 90 天</option>
+              <option value="180">最近 180 天</option>
+            </select>
+            <button class="btn btn-ghost" id="btnRetainRun" type="button">按这个期限查一次</button>
+          </div>
+          <p class="m-note" id="retainState" style="margin-top:10px">读取设置中…</p>
+          <p class="m-note" style="margin-top:8px">
+            这个设置只存在<b>这台设备</b>上，换手机或换电脑要再设一次。清理走的还是「删除选中」那条路：
+            连图片一起删，云端同步，没有撤销。想彻底不删，就选「不自动清理」。
+          </p>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">七、管理员</h3>
+          <p id="adminState" style="font-size:13.5px;color:var(--ink-600);line-height:1.8">正在确认权限…</p>
+
+          <!-- 只有还不是管理员时才出现。认领码降级成备用：名单里有人就不生效。 -->
+          <div id="adminClaimWrap" hidden>
+            <p style="font-size:13.5px;color:var(--ink-600);line-height:1.8;margin-top:10px">
+              一次性码只是「第一个管理员怎么产生」的备用手段。名单里已经有管理员时，它不生效——
+              要加人在管理台里加。填进来只会在系统被清空过之后用得上。
+            </p>
+            <div class="m-row" style="margin-top:10px">
+              <input class="input" id="adminSecret" placeholder="TSADM-XXXXXXXXXXXX" autocomplete="off" spellcheck="false" style="max-width:260px" />
+              <button class="btn btn-primary" id="btnClaimAdmin" type="button">认领</button>
+            </div>
+          </div>
+
+          <div class="m-row" id="adminGoWrap" hidden style="margin-top:12px">
+            <button class="btn btn-ghost" id="btnGoAdmin" type="button">打开管理台</button>
+          </div>
+
+          <p class="m-note" style="margin-top:12px">
+            管理员能看全站记录、用量和邀请码，也能删任何人的记录。这是跨账号的权限，
+            所以判断在数据库里做：不是管理员的人，改前端代码也调不动。
+          </p>
+        </div>
+
+        <div class="card card-pad" style="margin-top:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">八、账号合并：手机号和邮箱算一个</h3>
+          <p class="m-note" id="mergeState" style="line-height:1.8">正在读取…</p>
+          <div class="admin-table" id="mergeMembers" style="margin-top:10px"></div>
+
+          <!-- 已经是别人的成员时不该再生成码：他要合并应该去主账号那边操作，
+               否则会出现「你把我并进去、我又把你并进来」这种互相挂的乱局。 -->
+          <div id="mergeStartWrap" hidden style="margin-top:14px">
+            <button class="btn btn-ghost" id="btnMergeStart" type="button">生成绑定码</button>
+          </div>
+
+          <div id="mergeCodeBox" hidden style="margin-top:14px">
+            <p class="m-note">把这个码填到另一个账号里。10 分钟内有效，只能用一次。</p>
+            <div class="m-row" style="margin-top:8px">
+              <code id="mergeCodeOut" style="font-size:19px;letter-spacing:3px;font-weight:700"></code>
+              <button class="btn-link" id="btnMergeCopy" type="button">复制</button>
+            </div>
+          </div>
+
+          <div id="mergeClaimWrap" hidden style="margin-top:14px">
+            <p class="m-note">有另一个账号的绑定码？填在这里，两个账号的记录就合到一起。</p>
+            <div class="m-row" style="margin-top:8px">
+              <input class="input" id="mergeCode" placeholder="8 位绑定码" maxlength="8" autocomplete="off" spellcheck="false" style="max-width:180px" />
+              <button class="btn btn-primary" id="btnMergeClaim" type="button">绑定</button>
+            </div>
+          </div>
+
+          <div id="mergeLeaveWrap" hidden style="margin-top:14px">
+            <button class="btn-link danger" id="btnMergeLeave" type="button">解除合并</button>
+          </div>
+
+          <p class="m-note" style="margin-top:14px;line-height:1.75">
+            合并只是让两边看到同一批记录，两个账号都还能分别登录，谁也没被删掉、没被搬到别处。
+            解除之后各看各的，记录仍留在原来那个账号名下，不会丢。
+            两个号同时开着改同一条记录时，以最后一次保存的为准。
+          </p>
+        </div>
+
+        <div class="build-line">
+          <span id="buildInfo">版本读取中…</span>
+          <button class="btn-link" id="btnReloadApp" type="button">重新加载</button>
+        </div>
+      </section>
+
+      <!-- ========== VIEW: ADMIN ========== -->
+      <section class="view" id="view-admin" hidden>
+        <div class="view-head">
+          <h1>管理台</h1>
+          <p>全站账号、记录与邀请码。这一页只有管理员能读——数据本身由数据库函数校验身份后才给。</p>
+        </div>
+
+        <div class="admin-stats" id="adminStats"></div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">账号与用量</h3>
+          <div class="admin-table" id="adminUsers"><p class="m-note">读取中…</p></div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">全部记录</h3>
+          <div class="m-row" style="margin-bottom:12px">
+            <input class="input" id="adminQ" placeholder="按商品名搜索" style="max-width:240px" autocomplete="off" />
+            <button class="btn btn-ghost" id="btnAdminSearch" type="button">搜索</button>
+            <span class="m-note" id="adminRecNote"></span>
+          </div>
+          <div class="admin-table" id="adminRecords"><p class="m-note">读取中…</p></div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h3 style="font-size:17px;margin-bottom:10px">管理员</h3>
+          <div class="admin-table" id="adminAdmins"><p class="m-note">读取中…</p></div>
+          <div class="m-row" style="margin-top:14px">
+            <input class="input" id="adminNewAdmin" placeholder="对方的登录邮箱或手机号" style="max-width:280px" autocomplete="off" />
+            <button class="btn btn-ghost" id="btnAdminGrant" type="button">加为管理员</button>
+            <button class="btn-link" id="btnAdminRotate" type="button">重发一次性码</button>
+          </div>
+          <p class="m-note" id="adminAdminMsg" style="margin-top:10px;line-height:1.75">
+            长期靠这张名单，不靠一次性码。加人填对方登录用的邮箱或手机号——对方得先用那个号登录过一次，
+            系统才认得出是谁。带「锚点」标记的那个不能移除，它是最后一个不会被踢掉的管理员。
+          </p>
+        </div>
+
+        <div class="card card-pad">
+          <h3 style="font-size:17px;margin-bottom:10px">邀请码</h3>
+          <p class="m-note" id="adminInviteGateNote" hidden></p>
+          <div class="admin-table" id="adminInvites"><p class="m-note">读取中…</p></div>
+          <div class="m-row" style="margin-top:14px">
+            <input class="input" id="adminNewCode" placeholder="新码，如 TSPK-2026-ABCD" style="max-width:240px" autocomplete="off" spellcheck="false" />
+            <input class="input" id="adminNewMax" type="number" min="1" max="500" value="10" style="max-width:96px" />
+            <button class="btn btn-primary" id="btnAdminNewInvite" type="button">新建</button>
+          </div>
+          <p class="m-note" id="adminInviteMsg" style="margin-top:10px"></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<div class="modal-host" id="modalHost" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+  <div class="modal">
+    <h3 id="modalTitle">确认</h3>
+    <p id="modalBody"></p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="modalCancel" type="button">取消</button>
+      <button class="btn btn-primary" id="modalOk" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 云服务 SDK：优先本地 vendor（大陆网络访问 CDN 不稳定），cloud.js 内还留了 CDN 兜底 -->
+<script src="vendor/workbuddy-cloud-sdk.js"></script>
+<script src="js/data.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/store.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/refparse.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/app.js"></script>
+<!-- 注册 Service Worker，让应用可安装、可离线打开外壳 -->
+<script src="js/pwa.js"></script>
+</body>
+</html>

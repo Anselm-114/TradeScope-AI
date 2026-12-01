@@ -1,0 +1,296 @@
+/* TradeScope AI — A4 print / PDF export */
+
+@page {
+  size: A4;
+  margin: 14mm 13mm 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body.app-body {
+    font-size: 10.5pt;
+  }
+
+  .rail,
+  .topbar,
+  .form-actions,
+  .no-print,
+  .toast-host,
+  .modal-host,
+  .steps,
+  .view-head p + * .btn {
+    display: none !important;
+  }
+
+  .shell {
+    display: block !important;
+  }
+
+  .main {
+    display: block !important;
+  }
+
+  .view {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  /* 只打印报告 */
+  #view-report[hidden] {
+    display: none !important;
+  }
+
+  .report {
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .rp-head {
+    padding: 0 0 10mm !important;
+    background: #fff !important;
+    border-bottom: 1px solid #d8dfe9 !important;
+  }
+
+  .rp-head h2 {
+    font-size: 19pt !important;
+  }
+
+  .rp-kicker {
+    color: #1b4dff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rp-scoreband {
+    padding: 6mm 0 !important;
+    background: #fff !important;
+    border-bottom: 1px solid #d8dfe9 !important;
+    grid-template-columns: 34mm minmax(0, 1fr) !important;
+  }
+
+  .rp-body {
+    padding: 0 !important;
+  }
+
+  .rp-sec {
+    padding: 6mm 0 2mm !important;
+    page-break-inside: auto;
+  }
+
+  .rp-sec h3 {
+    font-size: 12.5pt !important;
+    page-break-after: avoid;
+  }
+
+  .market-block,
+  .loc-card,
+  .kv,
+  .comp-item,
+  .ev-item,
+  .pricing-out {
+    page-break-inside: avoid;
+  }
+
+  .tag,
+  .risk-chip,
+  .verdict-pill,
+  .kw,
+  .draft-box,
+  .pricing-out,
+  .sp-row .bar i {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .pricing-out {
+    background: #0a1020 !important;
+    color: #fff !important;
+  }
+
+  .pricing-out .big {
+    font-size: 16pt !important;
+  }
+
+  .disclaimer {
+    border: 1px solid #d8dfe9 !important;
+    background: #fff !important;
+    font-size: 8.5pt !important;
+  }
+
+  a[href]::after {
+    content: '';
+  }
+
+  /* 页脚签名 */
+  .report::after {
+    content: 'TradeScope AI · 贸瞰 AI — 商品出海预检报告（规则引擎 rules-v1）。本报告为预检，不构成法律意见或任何形式的认证。';
+    display: block;
+    margin-top: 8mm;
+    padding-top: 3mm;
+    border-top: 1px solid #d8dfe9;
+    font-size: 7.5pt;
+    color: #6b7488;
+    line-height: 1.5;
+  }
+}
+
+/* 报告头商品图：打印时给固定物理尺寸，避免被 flex 挤成一条缝 */
+@media print {
+  .rp-cover {
+    width: 26mm !important;
+    height: 26mm !important;
+    flex-basis: 26mm !important;
+    border-radius: 3mm !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rp-head {
+    gap: 6mm !important;
+  }
+}
+
+/* ================================================================
+   A4 预演容器（.pdf-a4）—— 生成 PDF 文件时用的，不是打印
+   ================================================================
+   为什么需要这一段，而不是直接复用上面 @media print 里的规则：
+
+   上面那些规则只在**打印时**生效（媒体查询按的是设备类型）。导出 PDF 是
+   另一条路：在页面里搭一个 695px 宽（= A4 内容区 184mm @96dpi）的离屏容器，
+   把报告 HTML 放进去，截图成位图，再用位图拼 PDF。这条路上没有任何打印，
+   所以 @media print 一条都不会命中，容器里会带着屏幕版的卡片边框、圆角、
+   阴影一起被截下来 —— 打印出来像「一张屏幕截图」，不像文档。
+
+   所以这里把「打印时要怎么变」重写一遍，作用域换成 .pdf-a4。
+   两边的选择器必须保持同步：改了 @media print 里的一条，这里也要改。
+   `pdf-build.js` 里有一条断言在守这件事（对比两个作用域的选择器集合），
+   漏改会红，不会悄悄漂走。
+
+   为什么宽 695px、为什么在 695 里正文是 15px：
+     184mm @96dpi = 184 / 25.4 * 96 = 695.4px
+     15px / 96 * 25.4 = 3.97mm = 11.25pt —— 正好是一份文档正文的字号。
+   也就是说：容器宽定成 695，屏幕上的字号不用动，打印出来就是对的。
+   ================================================================ */
+
+.pdf-a4 {
+  background: #fff;
+  color: #10182b;
+}
+
+/* 状态条、顶栏、侧栏、按钮组这些在屏幕上服务于交互，不该进 PDF。
+   .no-print 就是为这事存在的，屏幕版看不到它生效，只在这条路上收口。 */
+.pdf-a4 .no-print,
+.pdf-a4 .rail,
+.pdf-a4 .topbar,
+.pdf-a4 .form-actions,
+.pdf-a4 .toast-host,
+.pdf-a4 .modal-host,
+.pdf-a4 .steps,
+.pdf-a4 .quick-note,
+.pdf-a4 .mig-banner {
+  display: none !important;
+}
+
+/* 卡片 → 文档。去边框、去圆角、去阴影，白底。
+   留着圆角和投影，打印出来就是「网页截图」的观感。 */
+.pdf-a4 .report {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  overflow: visible !important;
+}
+
+/* 左右各 30px 的内边距要去掉：695px 已经等于内容区宽度，
+   再留内边距，正文就只剩 168mm，字会显大、行会变短。 */
+.pdf-a4 .rp-head {
+  padding: 0 0 20px !important;
+  background: #fff !important;
+  border-bottom: 1px solid #d8dfe9 !important;
+}
+
+.pdf-a4 .rp-body {
+  padding: 0 !important;
+}
+
+/* 商品图给死物理尺寸，避免在 flex 里被挤成一条缝 */
+.pdf-a4 .rp-cover {
+  width: 26mm !important;
+  height: 26mm !important;
+  flex: 0 0 26mm !important;
+  border-radius: 2mm !important;
+}
+
+/* 页脚签名：一份打印件的落款。内容与 @media print 那条一致。 */
+.pdf-a4 .report::after {
+  content: 'TradeScope AI · 贸瞰 AI — 商品出海预检报告（规则引擎 rules-v1）。本报告为预检，不构成法律意见或任何形式的认证。';
+  display: block;
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 1px solid #d8dfe9;
+  font-size: 7.5pt;
+  color: #6b7488;
+  line-height: 1.5;
+}
+
+/* ----------------------------------------------------------------
+   把窄屏版式压回桌面版式 —— 这是手机导出能不能和电脑一致的关键
+   ----------------------------------------------------------------
+   媒体查询判的是**视口宽**，不是容器宽。手机上视口只有 390px，
+   @media (max-width: 860px / 700px / 620px) 三批规则全部命中，报告会被改成
+   窄屏版式：评分带的三列变一列、封面图从「左边竖排」变成「整宽横条」、
+   「现在卡在哪 / 哪块最拖分 / 最快见效的动作」三栏变一栏。
+
+   而导出舞台固定 695px 宽，它要的是桌面版式。不压回去的后果是实测出来的：
+   同一份报告，桌面导出 8 页、总高 6671px；手机导出 9 页、总高 7356px。
+   用户在手机上导出的 PDF 和发给客户的不是同一份东西。
+
+   所以这里把被窄屏改掉的几项显式还原成桌面默认值。值取自 app.css 里的
+   原始定义，不是估的：
+     .rp-scoreband  132px minmax(0,1fr) / gap 24   (app.css:722)
+     .kv            132px minmax(0,1fr) / gap 14   (app.css:877)
+     .rp-head       flex row / gap 22               (app.css:2213)
+     .rp-tldr       padding 16px 30px 18px         (app.css:2625)
+     .rp-tldr-grid  repeat(3,1fr) / gap 16         (app.css:2638)
+     .pricing-grid  repeat(5,1fr) / gap 10         (app.css:1182)
+
+   `pdf-build.js` 里有一条断言在守这件事：同一份报告，1440 视口和 390 视口下
+   导出的页数必须相等。以后谁再往窄屏里加一条报告样式而忘了这里，会红。
+   ---------------------------------------------------------------- */
+
+.pdf-a4 .rp-head {
+  flex-direction: row !important;
+  gap: 22px !important;
+  align-items: flex-start !important;
+}
+
+.pdf-a4 .rp-scoreband {
+  grid-template-columns: 132px minmax(0, 1fr) !important;
+  gap: 24px !important;
+}
+
+.pdf-a4 .kv {
+  grid-template-columns: 132px minmax(0, 1fr) !important;
+  gap: 14px !important;
+}
+
+.pdf-a4 .rp-tldr {
+  padding: 16px 30px 18px !important;
+}
+
+.pdf-a4 .rp-tldr-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 16px !important;
+}
+
+/* 定价测算那五个输入框：桌面一行摆开，1080/860 断点下会被折成三列、两列。
+   在 695px 的舞台上折成两列就是三行，一页里白占 150px（实测差 151.8px），
+   而这一行本来就是让人填数的，窄一点没关系，但不能散开。 */
+.pdf-a4 .pricing-grid {
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 10px !important;
+}

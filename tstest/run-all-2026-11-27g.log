@@ -1,0 +1,44 @@
+[flow] exit=0  结果：40 通过 / 0 失败
+[audit] exit=0  结果：40 / 40 通过
+[empty] exit=0  结果：9 通过 / 0 失败
+[edge] exit=0  结果：40 通过 / 0 失败
+[pdf] exit=0  结果：24 通过，0 失败
+[pdf2] exit=0  结果：15 通过，0 失败
+[pdf-build] exit=0  结果：15 通过，0 失败
+[a4-layout-parity] exit=0  结果：11 通过，0 失败
+[invite-link] exit=0  通过 15 / 15，全部通过
+[simplify] exit=0  ================ 32 通过 / 0 失败 ================
+[lang] exit=0  10 / 10 通过
+[kr-vn] exit=0  结果：42 通过 / 0 失败
+[android-steps] exit=0  通过 60 / 60，全部通过
+[pwa] exit=0  结果：44 通过 / 0 失败
+[pwa3] exit=0  结果：50 通过 / 0 失败
+[vis-del] exit=0  通过 48 / 48，全部通过
+[retain] exit=0  通过 40 / 40，全部通过
+[view-free] exit=0  全部通过：60 通过 / 0 失败
+[cache-update] exit=0  全部通过：35 通过 / 0 失败
+[smoke-login] exit=0  全部通过：18 通过 / 0 失败
+[phone-login] exit=0  全部通过：25 通过 / 0 失败
+[admin] exit=0  全部通过：37 通过 / 0 失败
+[merge] exit=0  全部通过：46 通过 / 0 失败
+[icon] exit=0  结果：53 通过 / 0 失败
+[splash-gate] exit=0  结果：12 通过 / 0 失败
+[splash-continuity] exit=0  结果：19 通过 / 0 失败
+[standalone-open] exit=0  结果：37 通过，0 失败
+[sw-nav-cache] exit=0  结果：8 通过，0 失败
+[pwa-sw-update] exit=0  结果：14 通过 / 0 失败
+[ios-startup-image] exit=0  通过 16 / 16
+[final-hygiene] exit=0  结果：44 通过 / 0 失败
+[invite-open] exit=0  结果：24 通过 / 0 失败
+[v2-refs] exit=0  结果：23 通过，0 失败
+[v2-tone] exit=0  结果：29 通过，0 失败
+[v2-qa] exit=0  结果：29 通过，0 失败
+[v2-xlsx] exit=0  结果：38 通过，0 失败
+[v2-soon] exit=0  结果：38 通过，0 失败
+[v2-input] exit=0  结果：42 通过，0 失败
+[v2-pdf-page] exit=0  结果：18 通过，0 失败  （16 页 / 总高 13960px）
+[v2-rules] exit=0  结果：53 通过，0 失败
+[v2-feedback] exit=0  全部通过 — 43 通过 / 0 失败
+[v2-demo] exit=0  结果：54 通过 / 0 失败
+----
+失败脚本：无

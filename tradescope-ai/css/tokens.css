@@ -1,0 +1,601 @@
+/* TradeScope AI — design tokens & base primitives */
+
+:root {
+  /* ink & surfaces */
+  --ink-900: #0a1020;
+  --ink-800: #131a2c;
+  --ink-700: #2a3348;
+  --ink-600: #46506a;
+  --ink-500: #5f6b85;
+  --ink-400: #8892a8;
+  --ink-300: #b3bccd;
+
+  --surface-0: #ffffff;
+  --surface-1: #f7f9fc;
+  --surface-2: #eef2f8;
+  --surface-3: #e4eaf3;
+
+  --line-1: #e2e8f1;
+  --line-2: #d3dbe7;
+
+  /* brand */
+  --brand-700: #0f34c4;
+  --brand-600: #1b4dff;
+  --brand-500: #3a67ff;
+  --brand-100: #e8eeff;
+  --brand-050: #f2f5ff;
+
+  --aqua-600: #0b8f8a;
+  --aqua-100: #e2f6f4;
+
+  /* evidence signals */
+  --ev-fact: #0e8a5f;
+  --ev-fact-bg: #e6f6ef;
+  --ev-infer: #b3710a;
+  --ev-infer-bg: #fdf3e0;
+  --ev-todo: #c2413c;
+  --ev-todo-bg: #fdeceb;
+
+  --warn-bg: #fff8e8;
+  --warn-line: #f2d9a0;
+
+  /* type */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  /* geometry */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+
+  --shadow-1: 0 1px 2px rgba(10, 16, 32, 0.05);
+  --shadow-2: 0 6px 18px -6px rgba(10, 16, 32, 0.12), 0 2px 6px -2px rgba(10, 16, 32, 0.06);
+  --shadow-3: 0 22px 50px -22px rgba(10, 16, 32, 0.28), 0 6px 18px -8px rgba(10, 16, 32, 0.1);
+
+  --maxw: 1180px;
+
+  /* 整站只有浅色一套令牌，不跟随系统深色。
+     不写这一条时，系统处于深色模式会让浏览器把「画布底色、原生滚动条、表单控件」
+     按深色渲染——首帧就是一块深色，随后被 body 的白色盖掉。
+     体感是「开一个页面先黑一下」，而那一黑不是我们画的。 */
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- 页面固定 ----------
+ * 手机上「页面能被随意移动」有几个来源，这里封掉滚动与拖拽相关的部分，只留纵向滚动。
+ * 缩放不封：双指放大可用（2026.11.25.2 起）。
+ *
+ * 1. 不写根节点 touch-action: pan-y。
+ *    窄屏时 .rail 导航条是横向滚动容器，根节点写 pan-y 会把它一起禁掉，导航滑不动。
+ *    另外 touch-action / meta 的缩放限制在 iOS 上本来就被忽略，写了也只是自我安慰。
+ * 2. overscroll-behavior: none
+ *    滚到顶部/底部不再回弹，安卓也不再触发下拉刷新。那种「整页跟着弹一下」
+ *    就是用户说的「能移动」。
+ *    这条只写在 html 上。写到 body 上会出事：body 一旦带了 overflow/overscroll
+ *    就变成独立滚动容器，滚动链被切断，滚轮/手指在 body 上滑动时父级收不到，
+ *    实测整页滚不动（PageDown 能滚、滚轮不能，最容易在真机上被当成「页面卡住」）。
+ * 3. overflow-x
+ *    html 用 hidden（挡住横向溢出，视口不出现横向滚动）；
+ *    body 必须用 clip —— clip 不创建滚动容器，效果一样但不会切断滚动链。
+ *    hidden 与 clip 的差别就是这一条的全部原因，别改回去。
+ * 4. 图片/图标不可拖拽、长按不弹菜单（见下方 img 规则）
+ *    长按图片被「拿起来」跟着手指走，是另一种「页面上东西能乱动」。
+ *
+ * 纵向滚动、.rail 横向滑动、弹层内滚动、输入框聚焦都不受影响。
+ */
+html {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  /* 显式给根元素一块底色：它是最早被绘制的那一层，
+     不写就是浏览器默认（深色系统下是深灰），会先黑一帧再被 body 的白盖掉。 */
+  background-color: #ffffff;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-0);
+  color: var(--ink-800);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+html,
+body {
+  max-width: 100%;
+}
+
+/* 图片和图标：不能拖、不能长按唤起「存储图像」，避免手指一动就整张图跟走。
+   文字仍然可选（报告里的结论要能复制），只锁图片。 */
+img,
+svg,
+picture,
+canvas {
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+  color: var(--ink-900);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--brand-600);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--ink-800);
+}
+
+::selection {
+  background: var(--brand-100);
+}
+
+/* ---------- shared primitives ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.brandmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-900);
+}
+
+/* 品牌标记（2026-11-25 换标）：断环 + 指针，见 tstest/mkicons.js 的同一组坐标。
+   底色直接抄图标 PNG 的那条渐变，这样主屏图标和页内标记是同一个东西。 */
+.brandmark .glyph {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #3d6bff 0%, #1b4dff 46%, #0b2aae 100%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px -4px rgba(27, 77, 255, 0.6);
+}
+
+/* 标记是 SVG，撑满方块。写成 100% 而不是固定 px：同一个 class 在 30/34/76 三种尺寸下复用。 */
+.glyph svg,
+.splash-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brandmark .cn {
+  color: var(--ink-500);
+  font-weight: 550;
+  font-size: 13px;
+  margin-left: 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease,
+    border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand-600);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(27, 77, 255, 0.75);
+}
+
+.btn-primary:hover {
+  background: var(--brand-700);
+}
+
+.btn-ghost {
+  background: var(--surface-0);
+  border-color: var(--line-2);
+  color: var(--ink-700);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-1);
+  border-color: var(--ink-300);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink-600);
+  border-color: transparent;
+  height: 36px;
+  padding: 0 10px;
+  font-weight: 550;
+}
+
+.btn-quiet:hover {
+  background: var(--surface-2);
+  color: var(--ink-900);
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.tag-fact {
+  background: var(--ev-fact-bg);
+  color: var(--ev-fact);
+}
+
+.tag-infer {
+  background: var(--ev-infer-bg);
+  color: var(--ev-infer);
+}
+
+.tag-todo {
+  background: var(--ev-todo-bg);
+  color: var(--ev-todo);
+}
+
+.tag-neutral {
+  background: var(--surface-2);
+  color: var(--ink-600);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.hr {
+  height: 1px;
+  background: var(--line-1);
+  border: 0;
+  margin: 0;
+}
+
+.toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--ink-900);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  box-shadow: var(--shadow-3);
+  animation: toastIn 0.18s ease both;
+  max-width: 88vw;
+}
+
+.toast.err {
+  background: #7f1d1d;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 打开动画（2026-11-25 重做） ----------
+ * 总 1.20s，两段接力：方块 0–0.95s（弹入 → 停留 → 化开），白层 0.85–1.20s 收尾散开。
+ *
+ * 上一版是「0.4s 弹入、0.45s 起就淡出」——方块满不透明的时间只有 50 毫秒。
+ * 任何动画在那个时长上都读不出来，观感就是「闪一下没了」。那是缺陷，不是偏好问题。
+ *
+ * 为什么白层要等到 0.85s 才退：同步淡出会有一帧「半透明方块压在半透明内容上」，
+ * 两头都不实。让步方块先化掉（此时背景仍是全白的），白层再散，
+ * 看到的是一次干净交接，而不是两层互相打穿。
+ *
+ * 为什么纯 CSS、不用 JS 移除：首页（index.html）只加载 pwa.js，不加载 app.js。
+ * 要是靠脚本去移除这层，脚本一旦没起来（断网、语法错、被拦截），
+ * 这层就永久盖在页面上，用户只看见一个方块——那是最糟的失败方式。
+ * CSS 动画自己走完自己消失，脚本全挂也不影响。
+ *
+ * pointer-events: none：动画期间点哪里都能点，不抢操作。
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  /* 底色必须和「开屏消失后立刻露出的那一层」完全同色，否则淡出本身就是一次闪。
+     2026-11-26 改：原来是 #ffffff → #f4f7fc 的径向渐变，比落地页暗一档；
+     化开的那一刻等于从浅灰蓝跳到白，在最后又闪了一次亮度。
+     现在分成两种页面：
+       落地页（index.html）底色 #fff → 这里也是 #fff，淡出看不出变化
+       工作台（app.html）底色 --surface-1 → 下面那条规则单独接管
+     背景色一致之后，淡出只淡方块，整层底色不变，视觉上「没有发生过切换」。 */
+  background: #ffffff;
+  pointer-events: none;
+  will-change: opacity;
+  animation: splashOut 0.30s cubic-bezier(0.4, 0, 0.2, 1) 3.40s forwards;
+}
+
+/* JS 说「内容就绪了」之后才走这一段。
+ *
+ * 为什么不能固定时间退场：工作台第一屏要等 TS.cloud.boot()——那是一次会话校验，
+ * token 需要刷新的那几次会真的走网络，几百毫秒到几秒不定。
+ * 早先这里写死 1.05s 自动退场，于是每次打开都是「开屏」和「boot()」赛跑：
+ *   boot() 先到 → 化开时页面已经画好，一点不闪
+ *   boot() 后到 → 化开时是空白，几百毫秒后内容突然长出来，就是一闪
+ * 用户说的「有时候闪、有时候不闪」就是这场赛跑的两个结果。
+ *
+ * 现在退场由内容就绪驱动，兜底那条（上面 3.40s）只在脚本挂掉时接管。 */
+.splash.leaving {
+  animation: splashFade 0.30s cubic-bezier(0.4, 0, 0.2, 1) 0.42s forwards;
+}
+
+/* —— 有系统启动画面的平台，这一层让出去 ——
+ *
+ * 这一条白天写、当晚改窄了一次。原来的判断是「独立窗口 = 系统已经给过启动画面」，
+ * 于是所有 display-mode: standalone 都不渲染这层。当天晚上发现这个判断在 Windows
+ * 上不成立：桌面应用窗口没有启动画面，只有一帧窗口底色，深色系统下那是黑的。
+ * 用户看到的是「黑 → 直接是界面，连开场动画都没了」—— 关掉这层并没有换来
+ * 「一步到位」，只是把过渡也一起删了，剩下的黑反而更突兀。
+ *
+ * 真有系统启动画面的只有两种：
+ *   iOS 主屏图标   → 有 apple-touch-startup-image 就用那张图，没有就是系统底色
+ *   Android Chrome → manifest 的 background_color 铺底 + 一张居中图标
+ * 这两种下再播网页开屏，才是「两次开场」；其余平台（Windows / macOS 桌面应用、
+ * 普通标签页）没有那一次，这一层必须留着去接住那一帧黑。
+ *
+ * class 由两个页面 head 里的内联脚本按平台挂，赶在首次绘制之前。
+ * 代价说清楚：iOS / Android 装成应用后看不到这段开屏动画——PWA 的固有限制，
+ * 因为系统那一次已经把「开场」做完了。
+ */
+.has-system-splash .splash {
+  display: none;
+}
+
+/* 老一点儿的 iOS Safari 不认 display-mode 媒体查询，只认 navigator.standalone。
+   那条属性只有 iOS 有，所以这一条等同于「iOS 独立窗口」，不会误伤桌面。 */
+.is-standalone .splash {
+  display: none;
+}
+
+/* 工作台底色是 --surface-1（#f7f9fc，比纯白暗一档）。
+   不单独处理的话，app.html 的开屏淡出时整页会「沉」一下——
+   这是用户从桌面图标点进来时看到的最后一下闪。 */
+body.app-body .splash {
+  background: var(--surface-1);
+}
+
+/* 方块背后的一层柔光。没有它，白底上只剩一个硬边方块，像素材贴上去的。
+   和方块放同一个 grid 格子（grid-area 1/1）而不是绝对定位，
+   transform 才能完整留给缩放动画——绝对定位那条路得靠负 margin 居中，
+   尺寸一改成 clamp 就没法算了。 */
+.splash::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: clamp(280px, 34vmin, 380px);
+  height: clamp(280px, 34vmin, 380px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(27, 77, 255, 0.16) 0%,
+    rgba(27, 77, 255, 0.06) 40%,
+    rgba(27, 77, 255, 0) 70%
+  );
+  opacity: 0;
+  animation: glowIn 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 光晕的退场跟着方块一起走，不和整层白底同步 */
+.splash.leaving::before {
+  animation: glowOut 0.42s cubic-bezier(0.4, 0, 0.72, 0.34) both;
+}
+
+.splash-mark {
+  grid-area: 1 / 1;
+  /* 小屏 84、大屏 104：比主屏图标（约屏宽 15%）大一圈，才像一次启动而不是一颗按钮。
+     固定 px 不行——76 在 1440 宽的窗口里像贴在白纸上的一枚邮票。 */
+  width: clamp(84px, 12vmin, 104px);
+  height: clamp(84px, 12vmin, 104px);
+  border-radius: 28%;
+  background: linear-gradient(145deg, #3d6bff 0%, #1b4dff 46%, #0b2aae 100%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 14px 34px -6px rgba(27, 77, 255, 0.34), 0 2px 8px rgba(11, 42, 174, 0.16);
+  animation: markIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 方块的退场单独一条，由 .leaving 触发。
+   0% 的取值和 markIn 的 100% 完全一致（opacity:1 / translateY(0) / scale(1)），
+   所以交接处不会跳——这也是之前那条注释说「拆两条会跳」的例外：
+   会跳的是「两条同时作用 transform、后一条从基础值重新插值」，
+   这里后一条的 0% 就是前一条的终值，等于从当前状态继续。 */
+.splash.leaving .splash-mark {
+  animation: markOut 0.42s cubic-bezier(0.4, 0, 0.72, 0.34) both;
+}
+
+/* 只做「弹入 + 停留」，退场交给 markOut。
+   100% 和 54% 一样——停在落定的位置不动，等 JS 说可以了再走。
+   这一步是必需的：开屏现在可能停 2 秒（等 boot），方块不能在 0.95s 就自己化开，
+   否则等待期间屏幕上只剩一块白底，比闪更糟。 */
+@keyframes markIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.76);
+    filter: blur(0);
+  }
+  /* 0.46s：到位，沿曲线轻过头 1.5% 再收回，落定时有重量 */
+  48% {
+    opacity: 1;
+    transform: translateY(0) scale(1.015);
+    filter: blur(0);
+  }
+  54% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 化开。缓动用 ease-in：整条 markIn 是 ease-out（前快后慢），
+   沿用同一个曲线会让方块刚起步就掉七成透明度——那就是「闪掉」，不是「化开」。 */
+@keyframes markOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.1);
+    filter: blur(7px);
+  }
+}
+
+@keyframes glowIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes glowOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes splashOut {
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* 和 splashOut 长得一样，但**必须是另一个名字**。
+ *
+ * 踩过的坑：一开始 .leaving 复用了 splashOut，想着「同一段关键帧，只是延迟不同」。
+ * 结果浏览器把它认成「同一个动画还在跑」，保留原来的 startTime 不重置——
+ * 实测加 class 时 currentTime 已经是 1050ms，而新时长只有 420+300=720ms，
+ * 于是动画当场判定结束，整层在一帧内硬切掉：没有淡出，直接消失。
+ * 那一帧硬切本身就是一次「闪」，等于修了新问题又添了旧毛病。
+ *
+ * 换成新的 animation-name，浏览器才会当作新动画创建，时间轴从 0 开始。 */
+@keyframes splashFade {
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* 用户在系统里关掉动画就一跳到底，不要为了好看让人多等一秒 */
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<!-- 必须紧跟 charset，早于任何外部资源。
+     深色系统下，浏览器在拿到 CSS 之前用的是**深色画布**（约 rgb(18,18,18)）。
+     加载稍慢一点，用户就先看到一帧黑，再跳到白——这就是「一白一黑」里的那个黑。
+     color-scheme 写在 CSS 里没有用：它要等 CSS 下载完才生效，而那一帧黑就发生在
+     CSS 到达之前。只有这个 meta 能让浏览器从第一帧起就用浅色画布。 -->
+<meta name="color-scheme" content="light" />
+<!-- 首帧底色也不等外部 CSS。两个文件里的 html/body 底色本来就是白的，
+     这里只是把它提前到「浏览器一解析到这个文档」就成立。 -->
+<style>html,body{background-color:#fff}body{margin:0}</style>
+<!-- 装成应用（桌面图标 / 主屏图标）打开时，有的系统会自己先画一次启动画面，
+     网页这一层开屏如果照播，就成了「两次开场」，接缝处那一下就表现为闪。
+     但**不是所有平台都有那一次**：
+       iOS 主屏图标   → 画（有 apple-touch-startup-image 就是那张图）
+       Android Chrome → 画（manifest 的 background_color + 图标）
+       鸿蒙 NEXT（ArkWeb）→ 按安卓那一套处理，宁可按「有」算
+       Windows / macOS 桌面应用 → 不画，只有一帧窗口底色，深色系统下还是黑的
+     所以这里按平台挂 class，只让前三种把开屏让出去。桌面应用反向操作：
+     正因为前面那帧是黑的、且网页改不了，才更需要这段开屏去接住它，
+     否则就是「黑 → 直接是界面」，比有过渡更突兀。
+     这一行写在 head 里、早于任何外部资源，是要赶在首次绘制之前，pwa.js 到得晚。
+
+     为什么鸿蒙要算进来：它的 UA 是 `(Phone; OpenHarmony 5.0)`，不含 Android，
+     只认 /Android/ 会把它判成桌面，结果是手机上一次「系统画面 + 网页开屏」两次开场。
+     判错成「有」的代价只是少一段过渡，判错成「没有」的代价是闪——两边不对称，所以偏保守。 -->
+<script>try{var n=navigator,u=n.userAgent||'';
+var ios=/iPad|iPhone|iPod/.test(u)||(n.platform==='MacIntel'&&n.maxTouchPoints>1);
+var mobileOs=/Android|HarmonyOS|OpenHarmony/i.test(u);
+var sa=n.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+if(n.standalone===true)document.documentElement.classList.add('is-standalone');
+if(sa&&(ios||mobileOs))document.documentElement.classList.add('has-system-splash');}catch(e){}</script>
+<!-- 必须最早执行：iOS 的「添加到主屏幕」会保存当前地址栏 URL，
+     这一步负责把缺失的分享码补上，否则主屏图标会存成打不开的地址 -->
+<script src="js/config.js"></script>
+<!-- favicon：和 icons/ 下的 PNG 同一套坐标（断环 + 指针），32px 下也认得出 -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='115' fill='%231B4DFF'/%3E%3Cpath d='M 389.9 222.6 A 138 138 0 1 1 289.4 122.1' fill='none' stroke='%23fff' stroke-width='38' stroke-linecap='round'/%3E%3Cg transform='rotate(-45 256 256)'%3E%3Cpath d='M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z' fill='%23FF9A3D'/%3E%3Cpath d='M 466 256 L 382 198 L 382 314 Z' fill='%23FF9A3D'/%3E%3C/g%3E%3C/svg%3E" />
+<!-- 与 app.html 一致：不限制缩放，双指放大可用 -->
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TradeScope AI · 贸瞰 AI — Global Trade &amp; E-commerce Intelligence Platform</title>
+<meta name="description" content="面向跨境电商、外贸企业与供应链从业者的 AI 商业辅助平台：商品出海分析、市场适配、本地化文案、合规预检与结构化评估报告。" />
+<link rel="manifest" href="manifest.json?v=7&sharecode=PF545XQTIW" />
+<meta name="theme-color" content="#1b4dff" />
+<!-- 分享卡（微信 / QQ / X）。没有这一段时，把链接发出去是一张只有标题的白卡，
+     对方点开之前完全不知道这是什么。图片是 1200×630，用项目自己的图标画的。
+     地址必须带 sharecode：抓取器不带码会被网关挡在外面，抓不到图。
+     v=1 与图标同一套缓存思路——换图就改这个数，否则抓过的平台会一直显示旧图。 -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TradeScope AI · 贸瞰 AI" />
+<meta property="og:title" content="贸瞰 AI — 把一件商品，变成一个市场" />
+<meta property="og:description" content="上传商品图、填几个参数，得到一份带评分的出海报告：市场适配、本地化文案、合规预检、定价测算。" />
+<meta property="og:image" content="https://tradescope-ai.app.workbuddy.host/icons/og-cover.png?v=1&amp;sharecode=PF545XQTIW" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://tradescope-ai.app.workbuddy.host/?sharecode=PF545XQTIW" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="贸瞰 AI — 把一件商品，变成一个市场" />
+<meta name="twitter:description" content="上传商品图、填几个参数，得到一份带评分的出海报告：市场适配、本地化文案、合规预检、定价测算。" />
+<meta name="twitter:image" content="https://tradescope-ai.app.workbuddy.host/icons/og-cover.png?v=1&amp;sharecode=PF545XQTIW" />
+<!-- 不收录。理由已经变了：早先写的是「收录等于绕过邀请码」，2026-11-26 邀请码放开之后
+     这句话不成立了。现在还挡着，是因为这是个按账号存的私人工作台——用户上传的商品图、
+     分析记录都在账号里，被搜索引擎当成公开页面抓去不合适。这条和根目录的 robots.txt 是一对。 -->
+<meta name="robots" content="noindex, nofollow" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png?v=5&sharecode=PF545XQTIW" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="贸瞰 AI" />
+<!-- iOS 启动图（apple-touch-startup-image）。这是「从桌面图标打开先黑一下」的唯一解药。
+     那一下由 iOS 自己绘制，发生在网页任何 CSS / JS 生效之前——重启设备、清缓存、
+     重装图标都改不了，只有这里能让它从黑变成浅色。
+     底色 #f7f9fc 与 manifest.background_color、下面内联的 body 底色、.splash 底色
+     四处同值，所以系统图交到网页首帧时颜色不变，接缝看不见。
+     media 必须精确到 CSS 尺寸 + DPR，iOS 才认；匹配不到就退回默认深色底，
+     所以按在用机型逐个罗列。只配竖屏，横屏启动会回默认——这是取舍，不是遗漏。 -->
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/s-320x568@2x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/s-375x667@2x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-414x736@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-375x812@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/s-414x896@2x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-414x896@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-390x844@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-428x926@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-393x852@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-430x932@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-402x874@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/s-440x956@3x.png?v=1&sharecode=PF545XQTIW" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/landing.css" />
+</head>
+<body class="landing">
+<!-- 打开动画：纯 CSS 自己走完自己消失，不依赖任何脚本（见 css/tokens.css） -->
+<div class="splash" id="splash" aria-hidden="true"><span class="splash-mark"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M 389.9 222.6 A 138 138 0 1 1 289.4 122.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><g transform="rotate(-45 256 256)"><path d="M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z" fill="#FF9A3D"/><path d="M 466 256 L 382 198 L 382 314 Z" fill="#FF9A3D"/></g></svg></span></div>
+
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brandmark" href="index.html">
+      <span class="glyph"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M 389.9 222.6 A 138 138 0 1 1 289.4 122.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><g transform="rotate(-45 256 256)"><path d="M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z" fill="#FF9A3D"/><path d="M 466 256 L 382 198 L 382 314 Z" fill="#FF9A3D"/></g></svg></span>
+      <span>TradeScope<span style="color:var(--brand-600)">AI</span></span>
+      <span class="cn">贸瞰 AI</span>
+    </a>
+    <nav>
+      <a href="#capability">产品能力</a>
+      <a href="#evidence">证据分级</a>
+      <a href="#markets">首发市场</a>
+      <a href="#flow">工作流</a>
+    </nav>
+    <div class="end">
+      <button class="btn btn-ghost install-nav" id="navInstall" type="button" hidden>安装 App</button>
+      <a class="btn btn-ghost" href="app.html#history">历史记录</a>
+      <a class="btn btn-primary" href="app.html#new">开始分析</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="kicker"><i></i> Global Trade &amp; E-commerce Intelligence</div>
+        <h1>让全球贸易决策<br /><span class="accent">更简单。</span></h1>
+        <div class="en">TradeScope AI · 贸瞰 AI</div>
+        <p class="sub">
+          上传一件商品，选一个市场，拿到一份能对账的出海预检：<b>卖得动吗、合不合规、该怎么本地化、下一步先做哪件事</b>。
+          不替你拍板，但把该看的证据摆到桌面上。
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="app.html#new">开始商品分析 →</a>
+          <a class="btn btn-ghost" href="#evidence">先看我们怎么标证据</a>
+        </div>
+        <div class="facts">
+          <div class="fact"><b>6</b><span>首发市场<br />DE / US / BR / JP / KR / VN</span></div>
+          <div class="fact"><b>3</b><span>证据等级<br />已核实 / 推测 / 待核实</span></div>
+          <div class="fact"><b>0</b><span>平台绑定<br />不押注任何单一渠道</span></div>
+          <div class="fact"><b>2 层</b><span>规则 + 模型<br />数字与法规不交给模型</span></div>
+        </div>
+
+        <div class="install-bar" id="installBar" hidden>
+          <span class="install-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.2"/><path d="M8.5 20.5h7"/><path d="M12 16.5v4"/><path d="M12 7.6v3.4"/><path d="M10.2 9.6 12 11.4l1.8-1.8"/></svg></span>
+          <div class="install-txt">
+            <b>装到桌面，点开就是一个 App</b>
+            <span>不用每次输网址，全屏打开，跟下载的软件一样。</span>
+          </div>
+          <button class="btn btn-primary install-btn" id="installBtn" type="button">安装</button>
+          <button class="install-x" id="installClose" type="button" aria-label="不再提示">&times;</button>
+          <p class="install-hint" id="installHint" hidden></p>
+        </div>
+      </div>
+
+      <!-- 示例输出 -->
+      <div class="preview">
+        <div class="sheet">
+          <div class="sheet-top">
+            <span class="tagq">示例输出 · 非真实分析结果</span>
+            <div class="dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="sheet-body">
+            <div class="sb-head">
+              <div class="sb-thumb">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/><circle cx="8.5" cy="8" r="1.4"/></svg>
+              </div>
+              <div>
+                <h4>竹制桌面收纳盒</h4>
+                <div class="sm">示例商品 · 目标市场 DE / US</div>
+              </div>
+              <div class="sb-score"><b>64</b><span>/ 100 预检分</span></div>
+            </div>
+            <div class="sb-bars">
+              <div class="sb-bar"><span>资料完整</span><span class="t"><i style="width:88%"></i></span><span>26</span></div>
+              <div class="sb-bar"><span>合规准备</span><span class="t"><i style="width:12%"></i></span><span>3</span></div>
+              <div class="sb-bar"><span>本地化</span><span class="t"><i style="width:60%"></i></span><span>12</span></div>
+              <div class="sb-bar"><span>市场匹配</span><span class="t"><i style="width:92%"></i></span><span>23</span></div>
+            </div>
+            <div class="sb-items">
+              <div class="sb-item">
+                <span class="tag tag-fact">已核实</span>
+                <span>德国包装法 VerpackG：须完成 LUCID 注册并签系统参与合同，否则平台直接下架。</span>
+              </div>
+              <div class="sb-item">
+                <span class="tag tag-infer">推测</span>
+                <span>德国中价位带最拥挤，纯低价难以建立信任。</span>
+              </div>
+              <div class="sb-item">
+                <span class="tag tag-todo">待核实</span>
+                <span>是否被判定为儿童用品？这一条会改写整条合规路径。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="float-badge"><i></i> 每条结论都带出处与置信等级</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITY -->
+  <section class="band" id="capability">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="lab">Capabilities</div>
+        <h2>八件事，一件商品从“能卖”到“敢卖”</h2>
+        <p>不是给一句“这个市场不错”，而是把商品、市场、合规、文案四件事拆开，各自给出可执行的下一步。</p>
+      </div>
+      <div class="cap-grid">
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 15 5-4 4 3 3-2 6 4"/></svg></div>
+          <h4>商品图片与信息</h4>
+          <p>上传实拍图，录入材质、尺寸、重量、成本与描述。图片与记录一起归档到你的账号下。</p>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h4>商品识别</h4>
+          <p>拆出已知属性、推断属性与必须确认的属性，三类分开写，含糊的绝不写成结论。</p>
+          <span class="badge-ai ok">模型读图 · 看不清的属性自动列进待确认</span>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div>
+          <h4>市场适配分析</h4>
+          <p>消费场景、需求信号、竞争结构、可改进点。没有可靠数据的地方，直接标“待核实”，不编数字。</p>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h10M4 17h7"/></svg></div>
+          <h4>多语言本地化</h4>
+          <p>目标市场语言的标题、卖点与描述初稿，附关键词与禁忌清单；缺的属性一律留成〔待填〕占位，不猜。</p>
+          <span class="badge-ai ok">模型起草 · 发布前仍需母语者复核</span>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8 4v5c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h4>合规风险预检</h4>
+          <p>按“品类 × 市场”列出真实存在的法规义务、风险等级与动作，能勾选确认，逐项变清。</p>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 15V9m4 6V6m4 9v-4"/></svg></div>
+          <h4>出海评估报告</h4>
+          <p>四个维度加权成一个分数，每一分的来源都能点开看。支持 A4 打印与 PDF 导出。</p>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+          <h4>定价测算</h4>
+          <p>到岸成本 ÷（1−佣金−税−退货−目标毛利）。只做算术，不给“市场均价”这种没有出处的数字。</p>
+        </div>
+        <div class="cap">
+          <div class="ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+          <h4>历史与对比</h4>
+          <p>每次分析都留档。改一版参数、换一个市场，两条记录并排放，差异一眼看到。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVIDENCE -->
+  <section class="band soft" id="evidence">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="lab">Evidence Model · 这是产品的地基</div>
+        <h2>每一句话，都得说清它是怎么来的</h2>
+        <p>
+          外贸和跨境里最贵的错误，是把“听说”当成“确定”。所以本产品的每一条输出都必须落在下面三类之一，
+          混在一起写就直接算缺陷。
+        </p>
+      </div>
+      <div class="ev-grid">
+        <div class="ev-card f">
+          <h4><span class="tag tag-fact">已核实</span></h4>
+          <p>来自你填写的内容，或来自可核查的法规/制度名称本身。这类信息可以拿去和工厂、货代、平台对话。</p>
+          <div class="ex">例：德国 GPSR 要求线上销售展示欧盟责任人信息。</div>
+        </div>
+        <div class="ev-card i">
+          <h4><span class="tag tag-infer">推测</span></h4>
+          <p>由规则与经验推导，方向可参考，但不能当作事实引用。报告中会明确写“这是推理”。</p>
+          <div class="ex">例：该品类在德国中价位带竞争最拥挤。</div>
+        </div>
+        <div class="ev-card t">
+          <h4><span class="tag tag-todo">待核实</span></h4>
+          <p>必须由你去核的东西：官方原文、平台后台、检测报告、商标库。我们把它列出来，而不是替你猜掉。</p>
+          <div class="ex">例：商品是否被判定为儿童用品（12 岁以下）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKETS -->
+  <section class="band" id="markets">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="lab">First Release Markets</div>
+        <h2>六个市场，六套完全不同的规则</h2>
+        <p>先把最难的六块啃清楚，比“支持 200 个国家”有用。每个市场都内置了它的门槛清单与本地化禁忌；拉美在路线图上，规则库没接完之前不开放。</p>
+      </div>
+      <div class="mk-grid">
+        <div class="mk-card">
+          <div class="top">
+            <span class="code">DE</span>
+            <div><h4>德国</h4><div class="en">Germany · EU</div></div>
+          </div>
+          <p>规则最硬，也最奖励老实做产品的市场。包装注册与责任人是硬门槛。</p>
+          <div class="hooks">
+            <span>GPSR</span><span>VerpackG / LUCID</span><span>ElektroG · CE</span>
+          </div>
+        </div>
+        <div class="mk-card">
+          <div class="top">
+            <span class="code">US</span>
+            <div><h4>美国</h4><div class="en">United States</div></div>
+          </div>
+          <p>渠道最分散、退货最宽松、诉讼最活跃。合规疏漏常以索赔形式出现。</p>
+          <div class="hooks">
+            <span>FCC · CPSIA</span><span>FDA · MoCRA</span><span>Prop 65</span>
+          </div>
+        </div>
+        <div class="mk-card">
+          <div class="top">
+            <span class="code">BR</span>
+            <div><h4>巴西</h4><div class="en">Brazil</div></div>
+          </div>
+          <p>分期付款决定转化，税与认证决定能不能上架。电压与插头是高频退货源。</p>
+          <div class="hooks">
+            <span>ANATEL</span><span>INMETRO · ANVISA</span><span>CBS / IBS 过渡</span>
+          </div>
+        </div>
+        <div class="mk-card">
+          <div class="top">
+            <span class="code">JP</span>
+            <div><h4>日本</h4><div class="en">Japan</div></div>
+          </div>
+          <p>容忍度最低、复购最稳。宣称合规比产品本身更容易翻车。</p>
+          <div class="hooks">
+            <span>PSE · 技適</span><span>薬機法 · 景品表示法</span><span>ST 标志</span>
+          </div>
+        </div>
+        <div class="mk-card">
+          <div class="top">
+            <span class="code">KR</span>
+            <div><h4>韩国</h4><div class="en">South Korea</div></div>
+          </div>
+          <p>平台高度集中，次日达成标配。KC 认证与本地责任人是上架前提，不是加分项。</p>
+          <div class="hooks">
+            <span>KC 认证</span><span>EPR 包装申报</span><span>儿童产品安全特别法</span>
+          </div>
+        </div>
+        <div class="mk-card">
+          <div class="top">
+            <span class="code">VN</span>
+            <div><h4>越南</h4><div class="en">Vietnam</div></div>
+          </div>
+          <p>增速快、价格敏感。CR 标志与越南语标签是准入门槛，先办证再谈运营。</p>
+          <div class="hooks">
+            <span>CR 标志</span><span>越南语标签</span><span>EPR 回收责任</span>
+          </div>
+        </div>
+
+        <!-- 规划中：摆在首发市场后面，是因为"下一步去哪"本身是信息。
+             但它们不提供任何结论——规则库没接完之前，给一份报告就是给一张空壳。 -->
+        <div class="mk-card is-soon">
+          <div class="top">
+            <span class="code">MX</span>
+            <div><h4>墨西哥 <span class="soon-tag">Coming soon</span></h4><div class="en">Mexico · LatAm</div></div>
+          </div>
+          <p>NOM 认证与进口商登记是硬门槛，清关口径与国内差异大。</p>
+          <div class="hooks">
+            <span>规则库接入中</span><span>暂不出结论</span>
+          </div>
+        </div>
+        <div class="mk-card is-soon">
+          <div class="top">
+            <span class="code">CL</span>
+            <div><h4>智利 <span class="soon-tag">Coming soon</span></h4><div class="en">Chile · LatAm</div></div>
+          </div>
+          <p>单一窗口与能效标签为主要门槛，市场规模小但客单稳定。</p>
+          <div class="hooks">
+            <span>规则库接入中</span><span>暂不出结论</span>
+          </div>
+        </div>
+      </div>
+      <p class="mk-foot">拉美两个市场已在路线图上。规则库、税制口径与认证要求没核实完之前，我们不会给它们出报告——
+        宁可显示「即将上线」，也不给一份看起来完整、实际全靠猜的结论。</p>
+    </div>
+  </section>
+
+  <!-- FLOW -->
+  <section class="band soft" id="flow">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="lab">Workflow</div>
+        <h2>五步，一次分析二十分钟内完成</h2>
+        <p>填得越细，能推出来的越多。填得含糊，报告也会老老实实告诉你哪里是空的。</p>
+      </div>
+      <div class="flow">
+        <div class="flow-step"><div class="n">1</div><h4>上传商品</h4><p>实拍图 + 基础信息。图片会压缩后归档，不会只留在内存里。</p></div>
+        <div class="flow-step"><div class="n">2</div><h4>选目标市场</h4><p>德 / 美 / 巴 / 日 / 韩 / 越，可多选，多选会分别出结论；拉美两个市场规划中。</p></div>
+        <div class="flow-step"><div class="n">3</div><h4>执行分析</h4><p>跑规则库：品类、关键词、法规义务、市场场景一次过。</p></div>
+        <div class="flow-step"><div class="n">4</div><h4>逐项确认</h4><p>把合规义务一条条勾掉，分数随之变化——它是你进度的镜子。每条都带官方链接。</p></div>
+        <div class="flow-step"><div class="n">5</div><h4>导出与追问</h4><p>A4 报告导出 PDF／Excel 拿去开会；哪一节没看懂，就地接着问。</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <div class="brandmark" style="margin-bottom:10px">
+        <span class="glyph"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M 389.9 222.6 A 138 138 0 1 1 289.4 122.1" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round"/><g transform="rotate(-45 256 256)"><path d="M 208 256 Q 236 235 250 235 L 394 235 L 394 277 L 250 277 Q 236 277 208 256 Z" fill="#FF9A3D"/><path d="M 466 256 L 382 198 L 382 314 Z" fill="#FF9A3D"/></g></svg></span>
+        <span>TradeScope<span style="color:var(--brand-600)">AI</span></span>
+        <span class="cn">贸瞰 AI</span>
+      </div>
+      <div class="disc">
+        TradeScope AI 提供的是<b>出海前的信息整理与风险预检</b>，不是法律意见、不是产品认证、也不是市场调研报告。
+        报告中标注为“推测”的内容不得作为商业决策的唯一依据；标注为“待核实”的事项必须由使用者向官方机构、检测实验室、
+        平台后台或专业服务机构核实。我们不出售、也不伪造任何市场数据。
+      </div>
+    </div>
+    <div class="links">
+      <a href="app.html#new">开始分析</a>
+      <a href="app.html#history">历史记录</a>
+      <a href="app.html#method">方法与边界</a>
+    </div>
+  </div>
+</footer>
+
+<!-- 安装到桌面 / 主屏：只在浏览器支持时显示入口，失败不影响页面 -->
+<script src="js/pwa.js"></script>
+</body>
+</html>

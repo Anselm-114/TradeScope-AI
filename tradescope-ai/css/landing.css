@@ -1,0 +1,1078 @@
+/* TradeScope AI — landing page */
+
+body.landing {
+  background:
+    radial-gradient(1100px 520px at 78% -8%, #eaf0ff 0%, rgba(234, 240, 255, 0) 62%),
+    radial-gradient(760px 420px at 8% 4%, #e6f7f5 0%, rgba(230, 247, 245, 0) 58%),
+    #ffffff;
+}
+
+/* nav */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  backdrop-filter: saturate(180%) blur(10px);
+  background: rgba(255, 255, 255, 0.78);
+  border-bottom: 1px solid rgba(226, 232, 241, 0.9);
+}
+
+.site-nav .wrap {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.site-nav nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 14px;
+}
+
+.site-nav nav a {
+  color: var(--ink-600);
+  font-size: 13.5px;
+  font-weight: 550;
+  padding: 7px 11px;
+  border-radius: 8px;
+}
+
+.site-nav nav a:hover {
+  background: var(--surface-1);
+  color: var(--ink-900);
+}
+
+.site-nav .end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* hero */
+.hero {
+  padding: 72px 0 56px;
+}
+
+.hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line-1);
+  box-shadow: var(--shadow-1);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+  margin-bottom: 18px;
+}
+
+.kicker i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ev-fact);
+  box-shadow: 0 0 0 3px var(--ev-fact-bg);
+}
+
+.hero h1 {
+  font-size: 52px;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+
+.hero h1 .accent {
+  background: linear-gradient(96deg, var(--brand-600), #0aa6a0 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero .en {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-500);
+}
+
+.hero .sub {
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-600);
+  max-width: 520px;
+}
+
+.hero .cta {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+
+.hero .facts {
+  display: flex;
+  gap: 26px;
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-1);
+  flex-wrap: wrap;
+}
+
+.fact {
+  min-width: 96px;
+}
+
+.fact b {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  color: var(--ink-900);
+}
+
+.fact span {
+  font-size: 11.5px;
+  color: var(--ink-500);
+  line-height: 1.45;
+  display: block;
+  margin-top: 2px;
+}
+
+/* hero card */
+.preview {
+  position: relative;
+}
+
+.preview .sheet {
+  background: #fff;
+  border: 1px solid var(--line-1);
+  border-radius: 20px;
+  box-shadow: 0 34px 70px -34px rgba(10, 16, 32, 0.32), 0 8px 22px -12px rgba(10, 16, 32, 0.12);
+  overflow: hidden;
+}
+
+.sheet-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line-1);
+  background: var(--surface-1);
+}
+
+.sheet-top .tagq {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-400);
+}
+
+.sheet-top .dots {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.sheet-top .dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+
+.sheet-body {
+  padding: 18px 18px 16px;
+}
+
+.sb-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sb-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, #dfe7f5, #eef3fb);
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ink-400);
+  border: 1px solid var(--line-1);
+}
+
+.sb-head h4 {
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+
+.sb-head .sm {
+  font-size: 11.5px;
+  color: var(--ink-500);
+}
+
+.sb-score {
+  margin-left: auto;
+  text-align: right;
+}
+
+.sb-score b {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  display: block;
+  line-height: 1;
+}
+
+.sb-score span {
+  font-size: 10px;
+  color: var(--ink-400);
+}
+
+.sb-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.sb-bar {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 30px;
+  gap: 8px;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--ink-500);
+}
+
+.sb-bar .t {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.sb-bar .t i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--brand-600), #0aa6a0);
+}
+
+.sb-items {
+  border-top: 1px solid var(--line-1);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sb-item {
+  display: flex;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-600);
+  align-items: flex-start;
+}
+
+.sb-item .tag {
+  height: 18px;
+  font-size: 10px;
+  padding: 0 6px;
+  flex: none;
+}
+
+.preview .float-badge {
+  position: absolute;
+  bottom: -16px;
+  left: 18px;
+  background: var(--ink-900);
+  color: #fff;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview .float-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+/* sections */
+section.band {
+  padding: 68px 0;
+  border-top: 1px solid var(--line-1);
+  background: #fff;
+}
+
+section.band.soft {
+  background: var(--surface-1);
+}
+
+.sec-head {
+  max-width: 640px;
+  margin-bottom: 36px;
+}
+
+.sec-head .lab {
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-600);
+  margin-bottom: 10px;
+}
+
+.sec-head h2 {
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+.sec-head p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-600);
+}
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.cap {
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-md);
+  padding: 18px 16px;
+  background: #fff;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.cap:hover {
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+.cap .ci {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--brand-050);
+  color: var(--brand-600);
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+}
+
+.cap h4 {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.cap p {
+  font-size: 12.5px;
+  color: var(--ink-500);
+  line-height: 1.6;
+}
+
+.cap .badge-ai {
+  display: inline-block;
+  margin-top: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ev-infer);
+  background: var(--ev-infer-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.cap .badge-ai.ok {
+  color: var(--ev-fact);
+  background: var(--ev-fact-bg);
+  font-weight: 600;
+}
+
+/* evidence */
+.ev-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.ev-card {
+  background: #fff;
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-md);
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.ev-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+.ev-card.f::before {
+  background: var(--ev-fact);
+}
+
+.ev-card.i::before {
+  background: var(--ev-infer);
+}
+
+.ev-card.t::before {
+  background: var(--ev-todo);
+}
+
+.ev-card h4 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ev-card p {
+  font-size: 13px;
+  color: var(--ink-600);
+  line-height: 1.7;
+}
+
+.ev-card .ex {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--ink-500);
+  background: var(--surface-1);
+  border-radius: 7px;
+  padding: 9px 11px;
+  line-height: 1.6;
+  font-family: var(--font-mono);
+}
+
+/* markets */
+.mk-grid {
+  display: grid;
+  /* 6 个市场排成 3 列两行；4 列会剩两个空位，看着像少了一个 */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.mk-card {
+  background: #fff;
+  border: 1px solid var(--line-1);
+  border-radius: var(--r-md);
+  padding: 18px 16px;
+}
+
+.mk-card .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mk-card .code {
+  width: 36px;
+  height: 26px;
+  border-radius: 5px;
+  background: var(--ink-900);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.mk-card h4 {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.mk-card .en {
+  font-size: 11px;
+  color: var(--ink-400);
+}
+
+.mk-card p {
+  font-size: 12.5px;
+  color: var(--ink-600);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.mk-card .hooks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-1);
+}
+
+.mk-card .hooks span {
+  font-size: 11.5px;
+  color: var(--ink-500);
+  font-family: var(--font-mono);
+}
+
+/* workflow */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  counter-reset: step;
+}
+
+.flow-step {
+  position: relative;
+  padding: 0 18px 0 0;
+}
+
+.flow-step::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 34px;
+  right: 6px;
+  height: 1px;
+  background: var(--line-2);
+}
+
+.flow-step:last-child::after {
+  display: none;
+}
+
+.flow-step .n {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--brand-500);
+  color: var(--brand-700);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.flow-step h4 {
+  font-size: 13.5px;
+  margin-bottom: 5px;
+}
+
+.flow-step p {
+  font-size: 12px;
+  color: var(--ink-500);
+  line-height: 1.6;
+  padding-right: 8px;
+}
+
+/* footer */
+.site-foot {
+  border-top: 1px solid var(--line-1);
+  background: #fff;
+  padding: 40px 0 34px;
+}
+
+.site-foot .wrap {
+  display: flex;
+  gap: 30px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.site-foot .disc {
+  font-size: 11.5px;
+  color: var(--ink-400);
+  line-height: 1.7;
+  max-width: 620px;
+}
+
+.site-foot .links {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12.5px;
+}
+
+.site-foot .links a {
+  color: var(--ink-500);
+}
+
+@media (max-width: 980px) {
+  .hero .wrap {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .hero h1 {
+    font-size: 40px;
+  }
+  .cap-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mk-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ev-grid {
+    grid-template-columns: 1fr;
+  }
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .flow-step::after {
+    display: none;
+  }
+  .site-nav nav {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  /* 导航在 375px 下放不下：品牌 + 链接 + 两个按钮会顶到 395px。
+     小屏只留品牌与主按钮，链接在页脚与正文里都还有入口。 */
+  .site-nav .wrap {
+    height: 58px;
+    gap: 10px;
+  }
+  .site-nav nav {
+    display: none;
+  }
+  .site-nav .end {
+    gap: 8px;
+  }
+  .site-nav .end .btn-ghost {
+    display: none;
+  }
+  .hero {
+    padding: 44px 0 34px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .cap-grid,
+  .mk-grid {
+    grid-template-columns: 1fr;
+  }
+  .wrap {
+    padding: 0 18px;
+  }
+  section.band {
+    padding: 44px 0;
+  }
+  .sec-head h2 {
+    font-size: 25px;
+  }
+}
+
+/* 键盘焦点：同上，只在键盘操作时出现 */
+.btn:focus-visible,
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ============================================================
+   装到桌面 / 主屏（2026-11-25 改成常驻浮条）
+   只在浏览器真的支持安装时才出现（由 js/pwa.js 控制 hidden）
+
+   为什么从「嵌在首屏里的一张卡片」改成「固定在视口底部」：
+   原来它排在首屏文案下面，要滚到那个位置才看得见，而且和页面其他卡片
+   长得一模一样——用户滚过去了也认不出这是安装入口，表现出来就是
+   「根本没找到安装按钮」。固定之后它永远在视野里，不用找。
+   顶部导航再放一个同名入口（#navInstall），两处同时控制。
+   ============================================================ */
+
+/* 这行不能省：.install-bar 自己有 display:flex，会盖掉浏览器默认的 [hidden]。
+   .install-nav 是 .btn（inline-flex），同理。 */
+.install-bar[hidden],
+.install-hint[hidden],
+.install-nav[hidden] {
+  display: none !important;
+}
+
+.install-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  padding: 12px 40px 12px 13px;
+  background: var(--surface-0);
+  border: 1px solid rgba(27, 77, 255, 0.24);
+  border-radius: 16px;
+  box-shadow:
+    0 16px 40px -14px rgba(10, 16, 32, 0.45),
+    0 0 0 4px rgba(27, 77, 255, 0.07),
+    0 2px 6px rgba(10, 16, 32, 0.06);
+  animation: installIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes installIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 装个设备的小图标：让它在余光里也能被认出是「安装」，而不是又一条通知 */
+.install-ico {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #3d6bff 0%, #1b4dff 55%, #0b2aae 100%);
+  box-shadow: 0 7px 16px -7px rgba(27, 77, 255, 0.75);
+}
+
+.install-ico svg {
+  width: 21px;
+  height: 21px;
+}
+
+.install-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.install-txt b {
+  font-size: 14px;
+  color: var(--ink-900);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.install-txt span {
+  font-size: 12.5px;
+  color: var(--ink-500);
+  line-height: 1.45;
+}
+
+.install-bar .install-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  /* 前三次轻微呼吸，把视线拉过去；之后安静。
+     不做无限循环——一直闪的东西很快就变成视觉噪音。 */
+  animation: installPulse 2.4s ease-in-out 0.8s 3;
+}
+
+@keyframes installPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(27, 77, 255, 0.5);
+  }
+  55% {
+    box-shadow: 0 0 0 10px rgba(27, 77, 255, 0);
+  }
+}
+
+.install-x {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-400);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.install-x:hover {
+  background: var(--surface-2);
+  color: var(--ink-700);
+}
+
+/* 说明面板：浮条在最底部，所以它必须往上展开，向下会掉出屏幕 */
+.install-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  max-height: 52vh;
+  overflow: auto;
+  padding: 13px 15px;
+  background: var(--surface-0);
+  border: 1px solid var(--line-1);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px -16px rgba(10, 16, 32, 0.42);
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--ink-600);
+  z-index: 3;
+}
+
+.install-hint b {
+  color: var(--ink-900);
+}
+
+/* 浮条会盖住页面最后 90px，补一块空白，不然页脚和最后一个按钮点不到 */
+body.has-install-bar {
+  padding-bottom: 96px;
+}
+
+/* 导航里那个入口：和主按钮区分开，但明显是「可点的」 */
+.site-nav .end .install-nav {
+  border-color: rgba(27, 77, 255, 0.35);
+  color: var(--brand-600);
+  background: rgba(27, 77, 255, 0.07);
+  font-weight: 650;
+}
+
+.site-nav .end .install-nav:hover {
+  background: rgba(27, 77, 255, 0.13);
+  border-color: rgba(27, 77, 255, 0.5);
+}
+
+/* ============================================================
+   桌面（≥900px）：底部横条改成右下角胶囊
+   为什么手机不动、只改桌面：
+   - 手机上浮条是「底部通栏」，拇指够得到、不挡内容，是对的；
+   - 桌面上通栏 560px 居中会横在正文中间，压住 CAPABILITIES 那一段的左列文字，
+     看着像一条广告横幅，而且鼠标离它远。缩到右下角之后，它落在视线边缘，
+     不挡阅读路径，也不抢首屏的主按钮。
+   胶囊形态的代价：只能放一行字。副行（「不用每次输网址…」）在桌面隐藏，
+   那句解释挪到点「怎么装」展开的说明面板里，信息没丢。
+   ============================================================ */
+@media (min-width: 900px) {
+  .install-bar {
+    left: auto;
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    margin: 0;
+    gap: 12px;
+    max-width: none;
+    padding: 7px 9px 7px 7px;
+    border-radius: 999px;
+    box-shadow:
+      0 12px 30px -14px rgba(10, 16, 32, 0.38),
+      0 0 0 3px rgba(27, 77, 255, 0.06),
+      0 1px 3px rgba(10, 16, 32, 0.05);
+    animation: installInPill 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .install-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 12px -5px rgba(27, 77, 255, 0.7);
+  }
+
+  .install-ico svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* 单行，压掉副行；标题不许折行，否则胶囊就变成两层 */
+  .install-txt {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+  }
+
+  .install-txt b {
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .install-txt span {
+    display: none;
+  }
+
+  .install-bar .install-btn {
+    margin-left: 0;
+    height: 32px;
+    padding: 0 15px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  /* × 从原来的绝对定位（贴卡片右上角）拉回行内，不然会骑在胶囊的圆边上 */
+  .install-x {
+    position: static;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+
+  /* 说明面板在胶囊上方，右对齐；宽度单独给，别跟着胶囊被压窄 */
+  .install-hint {
+    left: auto;
+    right: 0;
+    width: 330px;
+    border-radius: 14px;
+  }
+
+  /* 胶囊只占右下角，不需要给整页补 96px 的底部留白 */
+  body.has-install-bar {
+    padding-bottom: 24px;
+  }
+}
+
+@keyframes installInPill {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .install-bar {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 36px 12px 12px;
+    border-radius: 15px;
+  }
+
+  .install-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .install-ico svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .install-txt {
+    flex: 1 1 calc(100% - 46px);
+  }
+
+  .install-txt b {
+    font-size: 13.5px;
+  }
+
+  .install-bar .install-btn {
+    flex: 1 1 100%;
+    margin-left: 0;
+    height: 42px;
+  }
+
+  .install-hint {
+    max-height: 46vh;
+  }
+
+  body.has-install-bar {
+    padding-bottom: 148px;
+  }
+}
+
+/* 系统要求减弱动效时，入场与呼吸都去掉，浮条照旧出现 */
+@media (prefers-reduced-motion: reduce) {
+  .install-bar,
+  .install-bar .install-btn {
+    animation: none;
+  }
+}
+
+/* ---------- 规划中市场（V2） ----------
+   首页这里是"路线图"，不是"可选项"，所以降噪但不隐藏：
+   虚线、灰底、灰标，一眼能看出这一格还没开。 */
+.mk-card.is-soon {
+  background: var(--surface-1);
+  border-style: dashed;
+  border-color: var(--line-2);
+}
+
+.mk-card.is-soon .code {
+  background: var(--ink-300);
+}
+
+.mk-card.is-soon h4 {
+  color: var(--ink-600);
+}
+
+.soon-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-400);
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 2px 7px;
+  vertical-align: middle;
+}
+
+.mk-foot {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--ink-400);
+  line-height: 1.75;
+  max-width: 780px;
+}

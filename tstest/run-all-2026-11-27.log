@@ -1,0 +1,54 @@
+[flow] exit=0  结果：40 通过 / 0 失败
+[audit] exit=0  结果：40 / 40 通过
+[empty] exit=0  结果：9 通过 / 0 失败
+[edge] exit=0  结果：40 通过 / 0 失败
+[pdf] exit=0  结果：24 通过，0 失败
+[pdf2] exit=0  结果：15 通过，0 失败
+[pdf-build] exit=0  结果：15 通过，0 失败
+[a4-layout-parity] exit=0  结果：11 通过，0 失败
+[invite-link] exit=0  通过 15 / 15，全部通过
+[simplify] exit=0  ================ 32 通过 / 0 失败 ================
+[lang] exit=0  10 / 10 通过
+[kr-vn] exit=0  结果：42 通过 / 0 失败
+[android-steps] exit=0  通过 60 / 60，全部通过
+[pwa] exit=0  结果：44 通过 / 0 失败
+[pwa3] exit=0  结果：50 通过 / 0 失败
+[vis-del] exit=0  通过 48 / 48，全部通过
+[retain] exit=0  通过 40 / 40，全部通过
+[view-free] exit=0  全部通过：60 通过 / 0 失败
+[cache-update] exit=0  全部通过：35 通过 / 0 失败
+[smoke-login] exit=0  全部通过：18 通过 / 0 失败
+[phone-login] exit=0  全部通过：25 通过 / 0 失败
+[admin] exit=0  全部通过：37 通过 / 0 失败
+[merge] exit=0  全部通过：46 通过 / 0 失败
+[icon] exit=0  结果：53 通过 / 0 失败
+[splash-gate] exit=0  结果：12 通过 / 0 失败
+[splash-continuity] exit=0  结果：19 通过 / 0 失败
+[standalone-open] exit=0  结果：37 通过，0 失败
+[sw-nav-cache] exit=0  结果：8 通过，0 失败
+[pwa-sw-update] exit=0  结果：14 通过 / 0 失败
+[ios-startup-image] exit=0  通过 16 / 16
+[final-hygiene] exit=0  结果：44 通过 / 0 失败
+[invite-open] exit=0  结果：24 通过 / 0 失败
+[v2-refs] exit=0  结果：23 通过，0 失败
+[v2-tone] exit=0  结果：29 通过，0 失败
+[v2-qa] exit=0  结果：29 通过，0 失败
+[v2-xlsx] exit=0  结果：38 通过，0 失败
+[v2-soon] exit=0  结果：38 通过，0 失败
+[v2-input] exit=1  失败项：
+      ↳ 完整输出已存 fail-v2-input.log，末 12 行：
+           ✓ 给出品类判断/外观/用途几行 — 品类判断/外观/可能用途/可说的卖点
+           ✓ ★列出"图上判断不了、必须你自己填"的项 — 图上判断不了、必须你自己填的：材质是否真为竹（可能是贴皮）单层抽屉承重是否含螺丝
+           ✓ ★没有自动改品类 — home → home
+           ✓ ★没有自动改描述 — 描述未被改
+           ✓ 提醒"这是模型的判断，不是事实" — 这是模型的判断，不是事实。价格、材质真伪、认证、承重它都不知
+           ✓ 点了"品类设为…"才真的改品类 — electronics → home
+           ✓ 点了"写进描述"才追加描述 — +45 字
+           ✗ 全程页面零报错  → NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+         
+         结果：41 通过，1 失败
+         失败项：
+          - 全程页面零报错
+[v2-pdf-page] exit=0  结果：18 通过，0 失败  （15 页 / 总高 13448px）
+----
+失败脚本： v2-input
